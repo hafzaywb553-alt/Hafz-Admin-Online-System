@@ -37,7 +37,7 @@ The repository already includes dashboard, registration, search, formic, reports
 - [x] Add the optional modern dark stylesheet to core application pages.
 - [x] Set dark as the default for new/unconfigured settings; existing saved preferences remain respected.
 - [x] Add static validation and JavaScript syntax checks.
-- [ ] Run CI and inspect results.
+- [ ] Run CI and inspect results for the latest commit.
 - [ ] Complete visual review on Android and desktop.
 - [ ] Implement the next functional modules in the order above.
 
