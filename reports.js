@@ -2933,6 +2933,82 @@ function renderCountTable(
 
 
 // ==========================================
+// Accessible report distribution bars
+// Builds visuals from the already-loaded report dataset.
+// Uses textContent and DOM nodes; never injects record text as HTML.
+// ==========================================
+
+function renderDistributionBars(containerId, countMap, emptyText) {
+
+    const root = $(containerId);
+
+    if (!root) {
+        return;
+    }
+
+    root.replaceChildren();
+
+    const entries = Object.entries(countMap || {})
+        .map(([label, value]) => [String(label), Number(value) || 0])
+        .filter(([, value]) => value > 0)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 12);
+
+    if (!entries.length) {
+        const empty = document.createElement("p");
+        empty.className = "analytics-empty";
+        empty.textContent = emptyText || "تر اوسه معلومات نشته.";
+        root.append(empty);
+        return;
+    }
+
+    const maxValue = Math.max(...entries.map(([, value]) => value), 1);
+    const total = entries.reduce((sum, [, value]) => sum + value, 0);
+
+    entries.forEach(([labelText, value]) => {
+
+        const row = document.createElement("div");
+        row.className = "analytics-bar-row";
+
+        const heading = document.createElement("div");
+        heading.className = "analytics-bar-heading";
+
+        const label = document.createElement("span");
+        label.className = "analytics-bar-label";
+        label.textContent = labelText;
+
+        const amount = document.createElement("strong");
+        amount.className = "analytics-bar-value";
+        amount.textContent = localNumber(value);
+
+        heading.append(label, amount);
+
+        const track = document.createElement("div");
+        track.className = "analytics-bar-track";
+        track.setAttribute("role", "progressbar");
+        track.setAttribute("aria-valuemin", "0");
+        track.setAttribute("aria-valuemax", String(maxValue));
+        track.setAttribute("aria-valuenow", String(value));
+        track.setAttribute("aria-label", labelText + ": " + value);
+
+        const fill = document.createElement("span");
+        fill.className = "analytics-bar-fill";
+        fill.style.width = Math.max(2, (value / maxValue) * 100) + "%";
+        track.append(fill);
+
+        const share = document.createElement("small");
+        share.className = "analytics-bar-share";
+        share.textContent = total
+            ? Math.round((value / total) * 100) + "%"
+            : "0%";
+
+        row.append(heading, track, share);
+        root.append(row);
+    });
+}
+
+
+// ==========================================
 // Categories Report
 // ==========================================
 
@@ -3011,6 +3087,12 @@ function renderCategoriesReport() {
 
     );
 
+    renderDistributionBars(
+        "categoryChart",
+        map,
+        t("noCategory")
+    );
+
 
     const count =
         state.allRecords.length;
@@ -3085,6 +3167,12 @@ function renderProvincesReport() {
 
         false
 
+    );
+
+    renderDistributionBars(
+        "provinceChart",
+        map,
+        t("noProvince")
     );
 
 
