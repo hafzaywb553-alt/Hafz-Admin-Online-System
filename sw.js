@@ -43,6 +43,10 @@ const APP_SHELL = [
 
     "./reports.html",
 
+    "./workbench.html",
+
+    "./workbench.js",
+
     "./settings.html",
 
     "./formic.html",
