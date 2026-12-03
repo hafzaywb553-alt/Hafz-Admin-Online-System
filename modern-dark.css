@@ -328,3 +328,73 @@ body[data-theme="dark"] ::-webkit-scrollbar-thumb {
         background: #ffffff !important;
     }
 }
+
+
+/* =========================================================
+   Data-driven report distribution charts
+========================================================= */
+.analytics-bars {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+    gap: 12px;
+    margin: 8px 0 18px;
+}
+.analytics-bar-row {
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 13px;
+    background: rgba(255, 255, 255, .025);
+}
+.analytics-bar-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 9px;
+}
+.analytics-bar-label {
+    min-width: 0;
+    color: var(--text-color);
+    font-size: 13px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+.analytics-bar-value {
+    flex: 0 0 auto;
+    color: #8fe0c4;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+}
+.analytics-bar-track {
+    width: 100%;
+    height: 9px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: rgba(130, 159, 169, .18);
+}
+.analytics-bar-fill {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #187a66, #52c6a0);
+    transition: width .35s ease;
+}
+.analytics-bar-share {
+    display: block;
+    margin-top: 6px;
+    color: var(--muted-color);
+    font-size: 11px;
+    text-align: end;
+}
+.analytics-empty {
+    margin: 0;
+    padding: 18px 12px;
+    color: var(--muted-color);
+    text-align: center;
+    border: 1px dashed var(--border-color);
+    border-radius: 12px;
+}
+@media (prefers-reduced-motion: reduce) {
+    .analytics-bar-fill { transition: none; }
+}
