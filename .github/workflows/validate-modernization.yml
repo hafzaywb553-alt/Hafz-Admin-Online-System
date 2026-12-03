@@ -26,6 +26,18 @@ jobs:
       - name: Validate application pages and security markers
         run: python scripts/validate-modernization.py
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install rule-test dependencies
+        run: npm install
+
+      - name: Test Firestore task and notification rules
+        run: npx firebase emulators:exec --only firestore --project demo-hafz-admin-online-system "npm run test:rules"
+
       - name: Check JavaScript syntax
         shell: bash
         run: |
