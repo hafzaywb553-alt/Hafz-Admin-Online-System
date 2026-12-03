@@ -11,6 +11,7 @@ PAGES = [
     "register.html",
     "search.html",
     "settings.html",
+    "workbench.html",
 ]
 
 def fail(message: str) -> None:
@@ -46,6 +47,33 @@ if "function renderDistributionBars(" not in reports_js:
     fail("Data-driven report chart renderer is missing")
 if "function renderMonthlyTrend()" not in reports_js:
     fail("Twelve-month registration trend renderer is missing")
+
+workbench_js = (ROOT / "workbench.js").read_text(encoding="utf-8")
+if "workflow_tasks" not in workbench_js or "notifications" not in workbench_js:
+    fail("Task and notification module is incomplete")
+if "listenAuth(" not in workbench_js or "writeBatch(db)" not in workbench_js:
+    fail("Task module must use authenticated atomic task/notification writes")
+
+rules_text = (ROOT / "firestore.rules").read_text(encoding="utf-8")
+for marker in [
+    "match /workflow_tasks/{taskId}",
+    "match /notifications/{notificationId}",
+    'resource.data.assignedTo == request.auth.uid',
+    'resource.data.targetUid == request.auth.uid',
+]:
+    if marker not in rules_text:
+        fail(f"Missing least-privilege workflow rule: {marker}")
+
+dashboard = (ROOT / "dashboard.html").read_text(encoding="utf-8")
+dashboard_js = (ROOT / "dashboard.js").read_text(encoding="utf-8")
+if 'id="workbenchMenuBtn"' not in dashboard:
+    fail("Dashboard workbench navigation button is missing")
+if '"./workbench.html"' not in dashboard_js:
+    fail("Dashboard workbench navigation route is missing")
+
+service_worker = (ROOT / "sw.js").read_text(encoding="utf-8")
+if '"./workbench.html"' not in service_worker or '"./workbench.js"' not in service_worker:
+    fail("PWA app shell does not include the workbench")
 
 settings = (ROOT / "settings.js").read_text(encoding="utf-8")
 if not re.search(r'\btheme\s*:\s*"dark"', settings):
