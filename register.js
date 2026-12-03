@@ -11,6 +11,10 @@ import {
     collection,
     doc,
     getDoc,
+    getDocs,
+    query,
+    where,
+    limit,
     runTransaction,
     serverTimestamp
 } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
@@ -2630,6 +2634,85 @@ async function isUniqueNumberReserved(
 
 
 // ==========================================
+// Name-based duplicate candidates (advisory only)
+// Exact form/Tazkira uniqueness remains enforced transactionally
+// through uniqueNumbers. This query is a secondary warning only.
+// ==========================================
+
+function normalizeDuplicateName(value) {
+
+    return cleanText(value)
+        .normalize("NFKC")
+        .toLocaleLowerCase()
+        .replace(/[\u064B-\u065F\u0670]/g, "")
+        .replace(/ـ/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+
+}
+
+
+async function findPossibleNameDuplicates(
+    data,
+    currentRecordId = ""
+) {
+
+    const firstName =
+        normalizeDuplicateName(data.firstName);
+
+    const fatherName =
+        normalizeDuplicateName(data.fatherName);
+
+    const grandfatherName =
+        normalizeDuplicateName(data.grandfatherName);
+
+    if (!firstName || !fatherName) {
+        return [];
+    }
+
+    const candidatesQuery = query(
+        collection(db, RECORDS_COLLECTION),
+        where("firstName", "==", cleanText(data.firstName)),
+        where("visibility.hiddenFromAdmins", "==", false),
+        limit(100)
+    );
+
+    const snapshot = await getDocs(candidatesQuery);
+
+    return snapshot.docs
+        .map(documentSnapshot => ({
+            id: documentSnapshot.id,
+            ...documentSnapshot.data()
+        }))
+        .filter(record => {
+
+            if (
+                currentRecordId &&
+                record.id === currentRecordId
+            ) {
+                return false;
+            }
+
+            const sameFather =
+                normalizeDuplicateName(record.fatherName) === fatherName;
+
+            const sameGrandfather =
+                !grandfatherName ||
+                normalizeDuplicateName(record.grandfatherName) === grandfatherName;
+
+            return (
+                normalizeDuplicateName(record.firstName) === firstName &&
+                sameFather &&
+                sameGrandfather
+            );
+
+        })
+        .slice(0, 5);
+
+}
+
+
+// ==========================================
 // Custom Values
 // ==========================================
 
@@ -4299,6 +4382,61 @@ form.addEventListener(
                             "د فورم معلومات سم نه دي."
                         )
 
+                );
+
+            }
+
+
+            /*
+             * Possible same-name candidate warning.
+             * This never replaces strict unique-number checks and does
+             * not block a deliberate registration when the operator confirms.
+             */
+            try {
+
+                const possibleDuplicates =
+                    await findPossibleNameDuplicates(
+                        data,
+                        recordIdInput.value
+                    );
+
+                if (possibleDuplicates.length) {
+
+                    const examples =
+                        possibleDuplicates
+                            .map(record =>
+                                cleanText(record.formNumber) || record.id
+                            )
+                            .join("، ");
+
+                    const accepted =
+                        window.confirm(
+                            "د ورته نوم، د پلار او نیکه نوم لرونکي پخواني ثبتونه وموندل شول (" +
+                            examples +
+                            "). دا ممکن تکراري ثبت وي. ایا ډاډه یاست چې ثبت ته دوام ورکړئ؟"
+                        );
+
+                    if (!accepted) {
+                        throw new Error(
+                            "د احتمالي تکراري ثبت له امله کاروونکي ثبت لغوه کړ."
+                        );
+                    }
+
+                }
+
+            } catch (duplicateError) {
+
+                if (
+                    duplicateError?.message?.includes(
+                        "کاروونکي ثبت لغوه کړ"
+                    )
+                ) {
+                    throw duplicateError;
+                }
+
+                console.warn(
+                    "Name duplicate advisory unavailable:",
+                    duplicateError
                 );
 
             }
