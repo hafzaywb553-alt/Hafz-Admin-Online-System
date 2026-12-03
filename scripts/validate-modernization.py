@@ -37,6 +37,14 @@ for page_name in PAGES:
     if content.lower().count("</head>") != 1:
         fail(f"{page_name} must contain exactly one closing head tag")
 
+reports_html = (ROOT / "reports.html").read_text(encoding="utf-8")
+reports_js = (ROOT / "reports.js").read_text(encoding="utf-8")
+for chart_id in ["categoryChart", "provinceChart"]:
+    if f'id="{chart_id}"' not in reports_html:
+        fail(f"Missing report chart container: {chart_id}")
+if "function renderDistributionBars(" not in reports_js:
+    fail("Data-driven report chart renderer is missing")
+
 settings = (ROOT / "settings.js").read_text(encoding="utf-8")
 if not re.search(r'\btheme\s*:\s*"dark"', settings):
     fail("Default theme is not set to dark")
