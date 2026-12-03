@@ -49,6 +49,13 @@ if "function renderMonthlyTrend()" not in reports_js:
     fail("Twelve-month registration trend renderer is missing")
 
 workbench_js = (ROOT / "workbench.js").read_text(encoding="utf-8")
+
+register_js = (ROOT / "register.js").read_text(encoding="utf-8")
+if "findPossibleNameDuplicates(" not in register_js:
+    fail("Advisory name-based duplicate detection is missing")
+if "UNIQUE_NUMBERS_COLLECTION" not in register_js:
+    fail("Transactional unique-number protection is missing")
+
 rules_test = ROOT / "tests" / "firestore-rules.test.js"
 if not rules_test.is_file():
     fail("Firestore emulator rules tests are missing")
