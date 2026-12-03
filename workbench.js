@@ -1,7 +1,7 @@
 import { db, auth } from "./firebase.js";
 import { listenAuth, logoutUser } from "./auth.js";
 import {
-  collection, doc, getDocs, query, where, limit,
+  collection, doc, getDoc, getDocs, query, where, limit,
   writeBatch, updateDoc, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
 import { writeAudit } from "./audit.js";
@@ -219,6 +219,11 @@ async function createTask(event) {
   const button = $("createTaskBtn");
   button.disabled = true;
   try {
+    const assignedProfile = await getDoc(doc(db, "admins", assignedTo));
+    if (!assignedProfile.exists() || assignedProfile.data()?.active !== true) {
+      throw new Error("ASSIGNEE_NOT_ACTIVE");
+    }
+
     const batch = writeBatch(db);
     const taskRef = doc(collection(db, "workflow_tasks"));
     const noticeRef = doc(collection(db, "notifications"));
@@ -252,7 +257,9 @@ async function createTask(event) {
   } catch (error) {
     console.error("Create task error:", error);
     showMessage(
-      "دنده ثبت نه شوه. ډاډ ترلاسه کړئ چې مسئول UID د موجود حساب دی او ستاسو Admin صلاحیت فعال دی.",
+      error?.message === "ASSIGNEE_NOT_ACTIVE"
+        ? "دا UID په Admin لېست کې فعال حساب نه لري؛ اصلي UID بیا وګورئ."
+        : "دنده ثبت نه شوه. د مسئول حساب، صلاحیت او انټرنېټ اتصال وګورئ.",
       "error"
     );
   } finally {
