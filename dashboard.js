@@ -7098,6 +7098,11 @@ function initializeNavigation() {
         ],
 
         [
+            "workbenchMenuBtn",
+            "./workbench.html"
+        ],
+
+        [
             "adminMenuBtn",
             "./admin.html"
         ],
