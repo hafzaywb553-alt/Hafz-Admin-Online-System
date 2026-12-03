@@ -1583,4 +1583,4 @@ if (!auth.currentUser) {
     currentAdminBox.textContent =
         "⏳ د Login حالت معلومېږي...";
 
-}|| 
+}
