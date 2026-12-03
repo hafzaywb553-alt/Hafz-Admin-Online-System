@@ -49,6 +49,19 @@ if "function renderMonthlyTrend()" not in reports_js:
     fail("Twelve-month registration trend renderer is missing")
 
 workbench_js = (ROOT / "workbench.js").read_text(encoding="utf-8")
+rules_test = ROOT / "tests" / "firestore-rules.test.js"
+if not rules_test.is_file():
+    fail("Firestore emulator rules tests are missing")
+rules_test_text = rules_test.read_text(encoding="utf-8")
+for test_marker in [
+    "Assigned member can list own tasks",
+    "A different member cannot read",
+    "Member can read and mark only their own notification",
+    "Normal member cannot create workflow tasks",
+]:
+    if test_marker not in rules_test_text:
+        fail(f"Missing Firestore permission test: {test_marker}")
+
 if "workflow_tasks" not in workbench_js or "notifications" not in workbench_js:
     fail("Task and notification module is incomplete")
 if "listenAuth(" not in workbench_js or "writeBatch(db)" not in workbench_js:
