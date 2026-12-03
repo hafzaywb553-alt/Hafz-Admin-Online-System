@@ -1,0 +1,36 @@
+name: Validate Modern Dark Foundation
+
+on:
+  push:
+    branches:
+      - modern-dark-enterprise-foundation
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate application pages and security markers
+        run: python scripts/validate-modernization.py
+
+      - name: Check JavaScript syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          while IFS= read -r -d '' file; do
+            echo "Checking $file"
+            node --check --input-type=module < "$file"
+          done < <(find . -type f -name '*.js' -not -path './node_modules/*' -print0)
