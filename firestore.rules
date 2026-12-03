@@ -863,6 +863,205 @@ service cloud.firestore {
 
 
         // =========================================================
+        // TASK WORKFLOW
+        // =========================================================
+
+        match /workflow_tasks/{taskId} {
+
+            // Admins can review the work queue. Members can only
+            // read tasks assigned to their own authenticated UID.
+            allow get, list:
+                if isAdmin()
+                ||
+                (
+                    isMember()
+                    &&
+                    resource.data.assignedTo == request.auth.uid
+                );
+
+            // Task assignment is restricted to active admins.
+            allow create:
+                if
+                    isAdmin()
+                    &&
+                    request.resource.data.keys().hasAll([
+                        "title",
+                        "description",
+                        "recordId",
+                        "assignedTo",
+                        "createdBy",
+                        "createdByName",
+                        "status",
+                        "createdAt",
+                        "updatedAt"
+                    ])
+                    &&
+                    request.resource.data.keys().hasOnly([
+                        "title",
+                        "description",
+                        "recordId",
+                        "assignedTo",
+                        "createdBy",
+                        "createdByName",
+                        "status",
+                        "createdAt",
+                        "updatedAt"
+                    ])
+                    &&
+                    request.resource.data.title is string
+                    &&
+                    request.resource.data.title.size() >= 3
+                    &&
+                    request.resource.data.title.size() <= 140
+                    &&
+                    request.resource.data.description is string
+                    &&
+                    request.resource.data.description.size() <= 1500
+                    &&
+                    request.resource.data.recordId is string
+                    &&
+                    request.resource.data.recordId.size() <= 128
+                    &&
+                    request.resource.data.assignedTo is string
+                    &&
+                    request.resource.data.assignedTo.size() > 0
+                    &&
+                    request.resource.data.createdBy == request.auth.uid
+                    &&
+                    request.resource.data.status == "pending"
+                    &&
+                    request.resource.data.createdAt is timestamp
+                    &&
+                    request.resource.data.updatedAt is timestamp;
+
+            // Admins can manage tasks; an assigned member can only
+            // change task status and completion metadata.
+            allow update:
+                if
+                    isAdmin()
+                    ||
+                    (
+                        isMember()
+                        &&
+                        resource.data.assignedTo == request.auth.uid
+                        &&
+                        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                            "status",
+                            "completionNote",
+                            "completedAt",
+                            "updatedAt"
+                        ])
+                        &&
+                        request.resource.data.status in [
+                            "pending",
+                            "in_progress",
+                            "completed"
+                        ]
+                        &&
+                        request.resource.data.completionNote is string
+                        &&
+                        request.resource.data.completionNote.size() <= 1000
+                        &&
+                        request.resource.data.updatedAt is timestamp
+                        &&
+                        (
+                            request.resource.data.completedAt == null
+                            ||
+                            request.resource.data.completedAt is timestamp
+                        )
+                    );
+
+            allow delete:
+                if isSuperAdmin();
+        }
+
+
+        // =========================================================
+        // IN-APP NOTIFICATIONS
+        // =========================================================
+
+        match /notifications/{notificationId} {
+
+            // Each member can only read notifications addressed to them.
+            allow get, list:
+                if
+                    isMember()
+                    &&
+                    resource.data.targetUid == request.auth.uid;
+
+            // Notifications can only be sent by an active admin.
+            allow create:
+                if
+                    isAdmin()
+                    &&
+                    request.resource.data.keys().hasAll([
+                        "targetUid",
+                        "title",
+                        "body",
+                        "type",
+                        "relatedTaskId",
+                        "createdBy",
+                        "createdAt",
+                        "read"
+                    ])
+                    &&
+                    request.resource.data.keys().hasOnly([
+                        "targetUid",
+                        "title",
+                        "body",
+                        "type",
+                        "relatedTaskId",
+                        "createdBy",
+                        "createdAt",
+                        "read"
+                    ])
+                    &&
+                    request.resource.data.targetUid is string
+                    &&
+                    request.resource.data.targetUid.size() > 0
+                    &&
+                    request.resource.data.title is string
+                    &&
+                    request.resource.data.title.size() > 0
+                    &&
+                    request.resource.data.title.size() <= 140
+                    &&
+                    request.resource.data.body is string
+                    &&
+                    request.resource.data.body.size() <= 1000
+                    &&
+                    request.resource.data.type == "task_assigned"
+                    &&
+                    request.resource.data.relatedTaskId is string
+                    &&
+                    request.resource.data.createdBy == request.auth.uid
+                    &&
+                    request.resource.data.createdAt is timestamp
+                    &&
+                    request.resource.data.read == false;
+
+            // Recipient may only mark the notification as read.
+            allow update:
+                if
+                    isMember()
+                    &&
+                    resource.data.targetUid == request.auth.uid
+                    &&
+                    request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                        "read",
+                        "readAt"
+                    ])
+                    &&
+                    request.resource.data.read == true
+                    &&
+                    request.resource.data.readAt is timestamp;
+
+            allow delete:
+                if isSuperAdmin();
+        }
+
+
+        // =========================================================
         // AUDIT
         // =========================================================
 
