@@ -37,9 +37,11 @@ The repository already includes dashboard, registration, search, formic, reports
 - [x] Add the optional modern dark stylesheet to core application pages.
 - [x] Set dark as the default for new/unconfigured settings; existing saved preferences remain respected.
 - [x] Add static validation and JavaScript syntax checks.
-- [ ] Run CI and inspect results for the latest commit.
+- [x] Run CI and inspect results for the foundation commit (successful GitHub Actions run).
 - [ ] Complete visual review on Android and desktop.
-- [ ] Implement the next functional modules in the order above.
+- [x] Add category and province distribution charts using already-loaded records.
+- [x] Add a localized twelve-month registration trend chart using already-loaded `createdAt` values.
+- [ ] Implement the remaining functional modules in the order above.
 
 ## Important scope note
 This branch is the start of the implementation, not a declaration that all roadmap features are already complete. Production data and credentials are not modified by this foundation change.
