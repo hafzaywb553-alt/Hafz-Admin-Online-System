@@ -1,0 +1,57 @@
+from pathlib import Path
+import re
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+PAGES = [
+    "dashboard.html",
+    "admin.html",
+    "reports.html",
+    "formic.html",
+    "register.html",
+    "search.html",
+    "settings.html",
+]
+
+def fail(message: str) -> None:
+    print(f"ERROR: {message}")
+    sys.exit(1)
+
+css = ROOT / "modern-dark.css"
+if not css.is_file():
+    fail("modern-dark.css is missing")
+
+css_text = css.read_text(encoding="utf-8")
+if 'html[data-theme="dark"]' not in css_text:
+    fail("Dark theme CSS scope is missing")
+if "prefers-reduced-motion" not in css_text:
+    fail("Reduced-motion accessibility rule is missing")
+
+for page_name in PAGES:
+    page = ROOT / page_name
+    if not page.is_file():
+        fail(f"Expected application page is missing: {page_name}")
+    content = page.read_text(encoding="utf-8")
+    if 'href="./modern-dark.css"' not in content:
+        fail(f"{page_name} does not load modern-dark.css")
+    if content.lower().count("</head>") != 1:
+        fail(f"{page_name} must contain exactly one closing head tag")
+
+settings = (ROOT / "settings.js").read_text(encoding="utf-8")
+if not re.search(r'\btheme\s*:\s*"dark"', settings):
+    fail("Default theme is not set to dark")
+
+rules = (ROOT / "firestore.rules").read_text(encoding="utf-8")
+required_security_markers = [
+    "function isSuperAdmin()",
+    "match /admins/{uid}",
+    "match /records/{recordId}",
+    "match /audit/{auditId}",
+    "allow read, write:",
+]
+for marker in required_security_markers:
+    if marker not in rules:
+        fail(f"Existing Firestore security marker missing: {marker}")
+
+print("Modern Dark foundation checks passed.")
+print(f"Verified {len(PAGES)} application pages, theme defaults, accessibility rules and core Firestore security markers.")
