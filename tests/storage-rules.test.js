@@ -37,6 +37,10 @@ before(async () => {
       setDoc(doc(db, "admins", "admin-limited"), {
         uid: "admin-limited", email: "limited@example.test", role: "admin", active: true,
         permissions: { documentsRead: false, documentsUpload: false }
+      }),
+      setDoc(doc(db, "admins", "admin-delete-granted"), {
+        uid: "admin-delete-granted", email: "delete@example.test", role: "admin", active: true,
+        permissions: { documentsRead: true, documentsUpload: true, documentsDelete: true }
       })
     ]);
   });
@@ -109,4 +113,20 @@ test("Per-account document grants deny Storage reads and writes", async () => {
     { contentType: "application/pdf" }
   ));
   await assertFails(getBytes(ref(storage, "documents/admin-1/visible.pdf")));
+});
+
+
+test("Explicit documentsDelete grant permits Storage deletion", async () => {
+  const ownerStorage = testEnv.authenticatedContext("admin-1", {
+    email: "admin@example.test"
+  }).storage();
+  const file = ref(ownerStorage, "documents/admin-1/delete-grant.pdf");
+  await assertSucceeds(uploadBytes(file, new Uint8Array([7, 8, 9]), {
+    contentType: "application/pdf"
+  }));
+
+  const grantedStorage = testEnv.authenticatedContext("admin-delete-granted", {
+    email: "delete@example.test"
+  }).storage();
+  await assertSucceeds(deleteObject(ref(grantedStorage, "documents/admin-1/delete-grant.pdf")));
 });

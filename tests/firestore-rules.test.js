@@ -15,6 +15,7 @@ import {
   where,
   setDoc,
   updateDoc,
+  deleteDoc,
   Timestamp
 } from "firebase/firestore";
 
@@ -63,11 +64,65 @@ before(async () => {
           reviewsSubmit: false
         }
       }),
+      setDoc(doc(db, "admins", "admin-granted"), {
+        uid: "admin-granted",
+        email: "granted@example.test",
+        role: "admin",
+        active: true,
+        permissions: {
+          recordsRead: true,
+          recordsCreate: true,
+          recordsUpdate: true,
+          recordsDelete: true,
+          reportsView: true,
+          reportsExport: true,
+          settingsView: true,
+          settingsManage: true,
+          formFieldsManage: true,
+          presenceView: true,
+          presenceWrite: true,
+          tasksView: true,
+          tasksManage: true,
+          tasksProgress: true,
+          tasksAssign: true,
+          notificationsRead: true,
+          notificationsMarkRead: true,
+          documentsRead: true,
+          documentsUpload: true,
+          documentsDelete: true,
+          reviewsView: true,
+          reviewsSubmit: true,
+          auditRead: true,
+          auditWrite: true,
+          commentsView: true,
+          commentsCreate: true,
+          commentsInteract: true,
+          commentsModerate: true,
+          dailyContentView: true,
+          dailyContentManage: true
+        }
+      }),
       setDoc(doc(db, "records", "record-a"), {
         formNumber: "1001",
         firstName: "Test",
         reviewStatus: "pending",
         reviewRequestId: "review-a"
+      }),
+      setDoc(doc(db, "records", "record-delete-granted"), {
+        formNumber: "delete-test",
+        firstName: "Delete Test",
+        createdBy: "admin-1",
+        editable: true
+      }),
+      setDoc(doc(db, "audit", "audit-a"), {
+        uid: "user-a",
+        email: "user-a@example.test",
+        action: "TEST",
+        createdAt: Timestamp.now()
+      }),
+      setDoc(doc(db, "settings", "permission-test"), {
+        name: "permission-test",
+        enabled: true
       }),
       setDoc(doc(db, "record_reviews", "review-a"), {
         recordId: "record-a",
@@ -313,4 +368,32 @@ test("Super Admin per-account grants restrict record access and writes", async (
     collection(db, "record_reviews"),
     where("status", "==", "pending")
   )));
+});
+
+
+test("Expanded per-account grants control settings, audit access and record deletion", async () => {
+  const limited = testEnv.authenticatedContext("admin-limited", {
+    email: "limited@example.test"
+  }).firestore();
+  const granted = testEnv.authenticatedContext("admin-granted", {
+    email: "granted@example.test"
+  }).firestore();
+
+  await assertFails(setDoc(doc(limited, "settings", "limited-setting"), {
+    enabled: true
+  }));
+  await assertFails(setDoc(doc(limited, "formic_settings", "limited-field-config"), {
+    fields: []
+  }));
+  await assertFails(getDoc(doc(limited, "audit", "audit-a")));
+  await assertFails(deleteDoc(doc(limited, "records", "record-delete-granted")));
+
+  await assertSucceeds(setDoc(doc(granted, "settings", "granted-setting"), {
+    enabled: true
+  }));
+  await assertSucceeds(setDoc(doc(granted, "formic_settings", "granted-field-config"), {
+    fields: []
+  }));
+  await assertSucceeds(getDoc(doc(granted, "audit", "audit-a")));
+  await assertSucceeds(deleteDoc(doc(granted, "records", "record-delete-granted")));
 });
