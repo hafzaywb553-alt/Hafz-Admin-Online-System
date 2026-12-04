@@ -1,0 +1,51 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function profile() {
+      return firestore.get(
+        /databases/(default)/documents/admins/$(request.auth.uid)
+      ).data;
+    }
+
+    function activeAdmin() {
+      return request.auth != null
+        && profile().active == true
+        && profile().role in ["admin", "superadmin"];
+    }
+
+    function superAdmin() {
+      return request.auth != null
+        && profile().active == true
+        && profile().role == "superadmin";
+    }
+
+    match /documents/{uploaderUid}/{fileId} {
+      // Internal documents are available only to active administrative accounts.
+      allow read: if activeAdmin();
+
+      // Each admin can upload only into their own UID directory.
+      allow create: if activeAdmin()
+        && request.auth.uid == uploaderUid
+        && request.resource.size > 0
+        && request.resource.size <= 20 * 1024 * 1024
+        && request.resource.contentType in [
+          "application/pdf",
+          "application/msword",
+          "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+          "application/vnd.ms-excel",
+          "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+          "image/png",
+          "image/jpeg",
+          "image/webp"
+        ];
+
+      // Replacing an uploaded object is not supported; upload a new document instead.
+      allow update: if false;
+      allow delete: if superAdmin();
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
