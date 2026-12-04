@@ -131,6 +131,13 @@ storage_tests = ROOT / "tests" / "storage-rules.test.js"
 if not storage_tests.is_file():
     fail("Storage emulator security tests are missing")
 
+permissions_js = (ROOT / "users.js").read_text(encoding="utf-8")
+for permission in ["recordsRead", "recordsCreate", "recordsUpdate", "tasksAssign", "documentsRead", "documentsUpload", "reviewsView", "reviewsSubmit"]:
+    if permission not in permissions_js or permission not in rules_text:
+        fail(f"Per-account permission is not wired end-to-end: {permission}")
+if 'id="permissionsDialog"' not in (ROOT / "users.html").read_text(encoding="utf-8"):
+    fail("Per-account permission editor is missing")
+
 settings = (ROOT / "settings.js").read_text(encoding="utf-8")
 if not re.search(r'\btheme\s*:\s*"dark"', settings):
     fail("Default theme is not set to dark")
