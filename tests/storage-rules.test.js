@@ -92,6 +92,14 @@ test("Normal member cannot read or upload documents; Super Admin can delete", as
 
 
 test("Per-account document grants deny Storage reads and writes", async () => {
+  const adminStorage = testEnv.authenticatedContext("admin-1", {
+    email: "admin@example.test"
+  }).storage();
+  const visibleFile = ref(adminStorage, "documents/admin-1/visible.pdf");
+  await assertSucceeds(uploadBytes(visibleFile, new Uint8Array([4, 5, 6]), {
+    contentType: "application/pdf"
+  }));
+
   const storage = testEnv.authenticatedContext("admin-limited", {
     email: "limited@example.test"
   }).storage();
@@ -100,5 +108,5 @@ test("Per-account document grants deny Storage reads and writes", async () => {
     new Uint8Array([1, 2, 3]),
     { contentType: "application/pdf" }
   ));
-  await assertFails(getBytes(ref(storage, "documents/admin-1/sample.pdf")));
+  await assertFails(getBytes(ref(storage, "documents/admin-1/visible.pdf")));
 });
