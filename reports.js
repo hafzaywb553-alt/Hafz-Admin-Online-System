@@ -44,6 +44,22 @@ import {
 
 const RECORDS_COLLECTION = "records";
 
+let reportsSession = null;
+
+function canExportReports() {
+    const role = String(reportsSession?.profile?.role || "").toLowerCase();
+    if (role === "superadmin") return true;
+    const permissions = reportsSession?.profile?.permissions;
+    if (permissions && Object.prototype.hasOwnProperty.call(permissions, "reportsExport")) {
+        return permissions.reportsExport === true;
+    }
+    return role === "admin";
+}
+
+function showExportPermissionMessage() {
+    showMessage("ستاسې حساب د راپورونو د صادرولو اجازه نه لري.", "danger");
+}
+
 
 
 // ==========================================
@@ -269,6 +285,15 @@ const I18N = {
 
         categoryDesc:
             "د هر ډول فورم شمېره",
+
+        trendTitle:
+            "📈 د تېرو ۱۲ میاشتو د ثبتونو بهیر",
+
+        trendDescription:
+            "د هرې میاشتې د نویو ثبتونو شمېر",
+
+        noTrendData:
+            "د دې مودې لپاره د ثبت نېټې موجودې نه دي.",
 
         provinceReport:
             "🗺️ د ولایتونو راپور",
@@ -533,6 +558,12 @@ const I18N = {
 
         categoryDesc:"تعداد هر نوع فورم",
 
+        trendTitle:"📈 روند ثبت‌های ۱۲ ماه گذشته",
+
+        trendDescription:"تعداد ثبت‌های جدید در هر ماه",
+
+        noTrendData:"برای این دوره تاریخ ثبت موجود نیست.",
+
         provinceReport:"🗺️ گزارش ولایت‌ها",
 
         provinceDesc:"ولایت محل اصلی",
@@ -759,6 +790,12 @@ const I18N = {
         categoryReport:"📊 Form type report",
 
         categoryDesc:"Count by form type",
+
+        trendTitle:"📈 Registrations over the last 12 months",
+
+        trendDescription:"New registrations recorded each month",
+
+        noTrendData:"No registration dates are available for this period.",
 
         provinceReport:"🗺️ Province report",
 
@@ -987,6 +1024,12 @@ const I18N = {
 
         categoryDesc:"ہر فارم کی تعداد",
 
+        trendTitle:"📈 گزشتہ ۱۲ ماہ کے اندراجات کا رجحان",
+
+        trendDescription:"ہر ماہ نئے اندراجات کی تعداد",
+
+        noTrendData:"اس مدت کے لیے اندراج کی تاریخیں دستیاب نہیں ہیں۔",
+
         provinceReport:"🗺️ صوبوں کی رپورٹ",
 
         provinceDesc:"اصل مقام کے صوبے",
@@ -1213,6 +1256,12 @@ const I18N = {
         categoryReport:"📊 تقرير أنواع النماذج",
 
         categoryDesc:"عدد كل نوع من النماذج",
+
+        trendTitle:"📈 اتجاه التسجيل خلال آخر ١٢ شهراً",
+
+        trendDescription:"عدد التسجيلات الجديدة في كل شهر",
+
+        noTrendData:"لا تتوفر تواريخ تسجيل لهذه الفترة.",
 
         provinceReport:"🗺️ تقرير الولايات",
 
@@ -2933,6 +2982,220 @@ function renderCountTable(
 
 
 // ==========================================
+// Accessible report distribution bars
+// Builds visuals from the already-loaded report dataset.
+// Uses textContent and DOM nodes; never injects record text as HTML.
+// ==========================================
+
+function renderDistributionBars(containerId, countMap, emptyText) {
+
+    const root = $(containerId);
+
+    if (!root) {
+        return;
+    }
+
+    root.replaceChildren();
+
+    const entries = Object.entries(countMap || {})
+        .map(([label, value]) => [String(label), Number(value) || 0])
+        .filter(([, value]) => value > 0)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 12);
+
+    if (!entries.length) {
+        const empty = document.createElement("p");
+        empty.className = "analytics-empty";
+        empty.textContent = emptyText || "تر اوسه معلومات نشته.";
+        root.append(empty);
+        return;
+    }
+
+    const maxValue = Math.max(...entries.map(([, value]) => value), 1);
+    const total = entries.reduce((sum, [, value]) => sum + value, 0);
+
+    entries.forEach(([labelText, value]) => {
+
+        const row = document.createElement("div");
+        row.className = "analytics-bar-row";
+
+        const heading = document.createElement("div");
+        heading.className = "analytics-bar-heading";
+
+        const label = document.createElement("span");
+        label.className = "analytics-bar-label";
+        label.textContent = labelText;
+
+        const amount = document.createElement("strong");
+        amount.className = "analytics-bar-value";
+        amount.textContent = localNumber(value);
+
+        heading.append(label, amount);
+
+        const track = document.createElement("div");
+        track.className = "analytics-bar-track";
+        track.setAttribute("role", "progressbar");
+        track.setAttribute("aria-valuemin", "0");
+        track.setAttribute("aria-valuemax", String(maxValue));
+        track.setAttribute("aria-valuenow", String(value));
+        track.setAttribute("aria-label", labelText + ": " + value);
+
+        const fill = document.createElement("span");
+        fill.className = "analytics-bar-fill";
+        fill.style.width = Math.max(2, (value / maxValue) * 100) + "%";
+        track.append(fill);
+
+        const share = document.createElement("small");
+        share.className = "analytics-bar-share";
+        share.textContent = total
+            ? Math.round((value / total) * 100) + "%"
+            : "0%";
+
+        row.append(heading, track, share);
+        root.append(row);
+    });
+}
+
+
+// ==========================================
+// Monthly registration trend (last 12 calendar months)
+// Uses the already-loaded records; does not issue extra Firestore reads.
+// ==========================================
+
+function renderMonthlyTrend() {
+
+    const root = $("monthlyTrendChart");
+
+    if (!root) {
+        return;
+    }
+
+    root.replaceChildren();
+
+    const now = new Date();
+    const months = [];
+
+    for (let offset = 11; offset >= 0; offset -= 1) {
+        const monthDate = new Date(
+            now.getFullYear(),
+            now.getMonth() - offset,
+            1
+        );
+
+        const key =
+            monthDate.getFullYear() +
+            "-" +
+            String(monthDate.getMonth() + 1).padStart(2, "0");
+
+        months.push({
+            key,
+            label: new Intl.DateTimeFormat(
+                getLocale(),
+                {
+                    month: "short",
+                    year: "2-digit"
+                }
+            ).format(monthDate),
+            count: 0
+        });
+    }
+
+    const monthByKey = new Map(
+        months.map(month => [month.key, month])
+    );
+
+    state.allRecords.forEach(record => {
+
+        const created = toDate(record?.createdAt);
+
+        if (!created) {
+            return;
+        }
+
+        const key =
+            created.getFullYear() +
+            "-" +
+            String(created.getMonth() + 1).padStart(2, "0");
+
+        const month = monthByKey.get(key);
+
+        if (month) {
+            month.count += 1;
+        }
+    });
+
+    const total = months.reduce(
+        (sum, month) => sum + month.count,
+        0
+    );
+
+    const badge = $("monthlyTrendBadge");
+
+    if (badge) {
+        badge.textContent = localNumber(total);
+    }
+
+    root.setAttribute(
+        "aria-label",
+        t("trendTitle")
+    );
+
+    if (!total) {
+        const empty = document.createElement("p");
+        empty.className = "analytics-empty";
+        empty.textContent = t("noTrendData");
+        root.append(empty);
+        return;
+    }
+
+    const maximum = Math.max(
+        ...months.map(month => month.count),
+        1
+    );
+
+    months.forEach(month => {
+
+        const row = document.createElement("div");
+        row.className = "analytics-bar-row";
+
+        const heading = document.createElement("div");
+        heading.className = "analytics-bar-heading";
+
+        const label = document.createElement("span");
+        label.className = "analytics-bar-label";
+        label.textContent = month.label;
+
+        const amount = document.createElement("strong");
+        amount.className = "analytics-bar-value";
+        amount.textContent = localNumber(month.count);
+
+        heading.append(label, amount);
+
+        const track = document.createElement("div");
+        track.className = "analytics-bar-track";
+        track.setAttribute("role", "progressbar");
+        track.setAttribute("aria-valuemin", "0");
+        track.setAttribute("aria-valuemax", String(maximum));
+        track.setAttribute("aria-valuenow", String(month.count));
+        track.setAttribute(
+            "aria-label",
+            month.label + ": " + month.count
+        );
+
+        const fill = document.createElement("span");
+        fill.className = "analytics-bar-fill";
+        fill.style.width =
+            Math.max(0, (month.count / maximum) * 100) + "%";
+
+        track.append(fill);
+
+        row.append(heading, track);
+        root.append(row);
+    });
+}
+
+
+// ==========================================
 // Categories Report
 // ==========================================
 
@@ -3011,6 +3274,12 @@ function renderCategoriesReport() {
 
     );
 
+    renderDistributionBars(
+        "categoryChart",
+        map,
+        t("noCategory")
+    );
+
 
     const count =
         state.allRecords.length;
@@ -3085,6 +3354,12 @@ function renderProvincesReport() {
 
         false
 
+    );
+
+    renderDistributionBars(
+        "provinceChart",
+        map,
+        t("noProvince")
     );
 
 
@@ -4280,6 +4555,8 @@ function renderFilteredTable() {
 
 function renderExistingReports() {
 
+    renderMonthlyTrend();
+
     renderCategoriesReport();
 
     renderProvincesReport();
@@ -4797,7 +5074,7 @@ function csvCell(value) {
 // Download
 // ==========================================
 
-function downloadFile(
+async function downloadFile(
     filename,
     content,
     type
@@ -4812,6 +5089,24 @@ function downloadFile(
                     ";charset=utf-8"
             }
         );
+
+    // Native Android container uses the system Save As dialog.
+    if (window.AndroidDownloadBridge?.saveFile) {
+        try {
+            const dataUrl = await new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(String(reader.result || ""));
+                reader.onerror = () => reject(reader.error || new Error("File read failed"));
+                reader.readAsDataURL(blob);
+            });
+            const base64 = dataUrl.split(",")[1] || "";
+            if (!base64 || base64.length > 30000000) throw new Error("Export exceeds Android save limit");
+            window.AndroidDownloadBridge.saveFile(base64, filename, blob.type);
+            return;
+        } catch (error) {
+            console.error("Android native report save failed; falling back to browser download:", error);
+        }
+    }
 
 
     const url =
@@ -4864,7 +5159,12 @@ function downloadFile(
 // Export CSV
 // ==========================================
 
-function exportCSV() {
+async function exportCSV() {
+
+    if (!canExportReports()) {
+        showExportPermissionMessage();
+        return;
+    }
 
     const headers = [
 
@@ -4906,7 +5206,7 @@ function exportCSV() {
             .join("\r\n");
 
 
-    downloadFile(
+    await downloadFile(
 
         `reports-${getDateKey(
             new Date()
@@ -4932,7 +5232,12 @@ function exportCSV() {
 // Export JSON
 // ==========================================
 
-function exportJSON() {
+async function exportJSON() {
+
+    if (!canExportReports()) {
+        showExportPermissionMessage();
+        return;
+    }
 
     const payload = {
 
@@ -4955,7 +5260,7 @@ function exportJSON() {
     };
 
 
-    downloadFile(
+    await downloadFile(
 
         `reports-${getDateKey(
             new Date()
@@ -4986,6 +5291,11 @@ function exportJSON() {
 // ==========================================
 
 async function copyReport() {
+
+    if (!canExportReports()) {
+        showExportPermissionMessage();
+        return;
+    }
 
     const rows =
         buildExportRows();
@@ -6116,6 +6426,12 @@ async function bootstrapReports() {
 
             }
 
+            reportsSession = session;
+            const exportAllowed = canExportReports();
+            ["exportCsvBtn", "exportJsonBtn", "copyReportBtn", "printReportBtn"].forEach(id => {
+                const control = $(id);
+                if (control) control.hidden = !exportAllowed;
+            });
 
             await loadReports();
 

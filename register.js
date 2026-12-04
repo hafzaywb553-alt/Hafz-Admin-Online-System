@@ -8,9 +8,18 @@
 import { db, auth } from "./firebase.js";
 
 import {
+    writeAudit,
+    AUDIT_ACTIONS
+} from "./audit.js";
+
+import {
     collection,
     doc,
     getDoc,
+    getDocs,
+    query,
+    where,
+    limit,
     runTransaction,
     serverTimestamp
 } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
@@ -2630,6 +2639,85 @@ async function isUniqueNumberReserved(
 
 
 // ==========================================
+// Name-based duplicate candidates (advisory only)
+// Exact form/Tazkira uniqueness remains enforced transactionally
+// through uniqueNumbers. This query is a secondary warning only.
+// ==========================================
+
+function normalizeDuplicateName(value) {
+
+    return cleanText(value)
+        .normalize("NFKC")
+        .toLocaleLowerCase()
+        .replace(/[\u064B-\u065F\u0670]/g, "")
+        .replace(/ـ/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+
+}
+
+
+async function findPossibleNameDuplicates(
+    data,
+    currentRecordId = ""
+) {
+
+    const firstName =
+        normalizeDuplicateName(data.firstName);
+
+    const fatherName =
+        normalizeDuplicateName(data.fatherName);
+
+    const grandfatherName =
+        normalizeDuplicateName(data.grandfatherName);
+
+    if (!firstName || !fatherName) {
+        return [];
+    }
+
+    const candidatesQuery = query(
+        collection(db, RECORDS_COLLECTION),
+        where("firstName", "==", cleanText(data.firstName)),
+        where("visibility.hiddenFromAdmins", "==", false),
+        limit(100)
+    );
+
+    const snapshot = await getDocs(candidatesQuery);
+
+    return snapshot.docs
+        .map(documentSnapshot => ({
+            id: documentSnapshot.id,
+            ...documentSnapshot.data()
+        }))
+        .filter(record => {
+
+            if (
+                currentRecordId &&
+                record.id === currentRecordId
+            ) {
+                return false;
+            }
+
+            const sameFather =
+                normalizeDuplicateName(record.fatherName) === fatherName;
+
+            const sameGrandfather =
+                !grandfatherName ||
+                normalizeDuplicateName(record.grandfatherName) === grandfatherName;
+
+            return (
+                normalizeDuplicateName(record.firstName) === firstName &&
+                sameFather &&
+                sameGrandfather
+            );
+
+        })
+        .slice(0, 5);
+
+}
+
+
+// ==========================================
 // Custom Values
 // ==========================================
 
@@ -3070,11 +3158,20 @@ async function registerPerson(
                 )
             );
 
+        const reviewRef = doc(collection(db, "record_reviews"));
+        const reviewEventRef = doc(collection(db, "record_review_events"));
 
         const firestoreData =
             buildFirestoreData(
                 data
             );
+
+        firestoreData.reviewStatus = "pending";
+        firestoreData.reviewRequestId = reviewRef.id;
+        firestoreData.reviewedBy = null;
+        firestoreData.reviewedByName = "";
+        firestoreData.reviewedAt = null;
+        firestoreData.reviewNote = "";
 
 
         firestoreData.createdAt =
@@ -3156,6 +3253,24 @@ async function registerPerson(
                     firestoreData
                 );
 
+                tx.set(reviewRef, {
+                    recordId: recordRef.id,
+                    submittedBy: currentAdmin.uid,
+                    submittedByName: currentAdmin.name,
+                    status: "pending",
+                    submittedAt: serverTimestamp()
+                });
+
+                tx.set(reviewEventRef, {
+                    reviewId: reviewRef.id,
+                    recordId: recordRef.id,
+                    action: "submitted",
+                    actorUid: currentAdmin.uid,
+                    actorName: currentAdmin.name,
+                    note: "",
+                    createdAt: serverTimestamp()
+                });
+
 
                 for (
                     const item
@@ -3210,6 +3325,13 @@ async function registerPerson(
                 }
 
             }
+        );
+
+
+        // د عمومي امنیتي تاریخ لپاره؛ د تذکرې او شخصي معلوماتو نقل نه کېږي.
+        await writeAudit(
+            AUDIT_ACTIONS.REGISTER,
+            `Record ID: ${recordRef.id}`
         );
 
 
@@ -3289,6 +3411,8 @@ async function updateRegistration(
                 id
             );
 
+        const reviewRef = doc(collection(db, "record_reviews"));
+        const reviewEventRef = doc(collection(db, "record_review_events"));
 
         await runTransaction(
             db,
@@ -3315,6 +3439,12 @@ async function updateRegistration(
                     snapshot.data() ||
                     {};
 
+                let previousReviewRef = null;
+                let previousReviewSnapshot = null;
+                if (existing.reviewRequestId) {
+                    previousReviewRef = doc(db, "record_reviews", existing.reviewRequestId);
+                    previousReviewSnapshot = await tx.get(previousReviewRef);
+                }
 
                 /*
                  * Locked Record
@@ -3518,11 +3648,45 @@ async function updateRegistration(
                 firestoreData.updatedByEmail =
                     currentAdmin.email;
 
+                firestoreData.reviewStatus = "pending";
+                firestoreData.reviewRequestId = reviewRef.id;
+                firestoreData.reviewedBy = null;
+                firestoreData.reviewedByName = "";
+                firestoreData.reviewedAt = null;
+                firestoreData.reviewNote = "";
+
+                if (
+                    previousReviewSnapshot?.exists() &&
+                    previousReviewSnapshot.data()?.status === "pending"
+                ) {
+                    tx.update(previousReviewRef, {
+                        status: "superseded",
+                        supersededAt: serverTimestamp()
+                    });
+                }
 
                 tx.update(
                     recordRef,
                     firestoreData
                 );
+
+                tx.set(reviewRef, {
+                    recordId: id,
+                    submittedBy: currentAdmin.uid,
+                    submittedByName: currentAdmin.name,
+                    status: "pending",
+                    submittedAt: serverTimestamp()
+                });
+
+                tx.set(reviewEventRef, {
+                    reviewId: reviewRef.id,
+                    recordId: id,
+                    action: "submitted",
+                    actorUid: currentAdmin.uid,
+                    actorName: currentAdmin.name,
+                    note: "Record updated and resubmitted for review",
+                    createdAt: serverTimestamp()
+                });
 
 
                 for (
@@ -3582,6 +3746,13 @@ async function updateRegistration(
                 }
 
             }
+        );
+
+
+        // د عمومي امنیتي تاریخ لپاره؛ یوازې د ریکارډ پېژند خوندي کېږي.
+        await writeAudit(
+            AUDIT_ACTIONS.UPDATE,
+            `Record ID: ${id}`
         );
 
 
@@ -4299,6 +4470,61 @@ form.addEventListener(
                             "د فورم معلومات سم نه دي."
                         )
 
+                );
+
+            }
+
+
+            /*
+             * Possible same-name candidate warning.
+             * This never replaces strict unique-number checks and does
+             * not block a deliberate registration when the operator confirms.
+             */
+            try {
+
+                const possibleDuplicates =
+                    await findPossibleNameDuplicates(
+                        data,
+                        recordIdInput.value
+                    );
+
+                if (possibleDuplicates.length) {
+
+                    const examples =
+                        possibleDuplicates
+                            .map(record =>
+                                cleanText(record.formNumber) || record.id
+                            )
+                            .join("، ");
+
+                    const accepted =
+                        window.confirm(
+                            "د ورته نوم، د پلار او نیکه نوم لرونکي پخواني ثبتونه وموندل شول (" +
+                            examples +
+                            "). دا ممکن تکراري ثبت وي. ایا ډاډه یاست چې ثبت ته دوام ورکړئ؟"
+                        );
+
+                    if (!accepted) {
+                        throw new Error(
+                            "د احتمالي تکراري ثبت له امله کاروونکي ثبت لغوه کړ."
+                        );
+                    }
+
+                }
+
+            } catch (duplicateError) {
+
+                if (
+                    duplicateError?.message?.includes(
+                        "کاروونکي ثبت لغوه کړ"
+                    )
+                ) {
+                    throw duplicateError;
+                }
+
+                console.warn(
+                    "Name duplicate advisory unavailable:",
+                    duplicateError
                 );
 
             }

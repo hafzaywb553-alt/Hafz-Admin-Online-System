@@ -54,10 +54,12 @@
         content="default"
     >
 
+
+    <link rel="stylesheet" href="./modern-dark.css">
 </head>
 
 
-<body data-reports-page="true">
+<body data-reports-page="true" data-required-permission="reportsView">
 
 
 <header class="main-header">
@@ -1028,6 +1030,70 @@
 
 
             <!-- =========================================
+                 د تېرو ۱۲ میاشتو د ثبتونو بهیر
+            ========================================== -->
+
+            <section
+                class="card"
+                style="margin-top:14px;"
+            >
+
+                <div
+                    style="
+                        display:flex;
+                        align-items:center;
+                        justify-content:space-between;
+                        gap:10px;
+                        flex-wrap:wrap;
+                        margin-bottom:12px;
+                    "
+                >
+
+                    <div>
+
+                        <h2
+                            style="
+                                font-size:20px;
+                                font-weight:800;
+                            "
+                            data-i18n="trendTitle"
+                        >
+                            📈 د تېرو ۱۲ میاشتو د ثبتونو بهیر
+                        </h2>
+
+                        <p
+                            style="
+                                color:var(--muted-color);
+                                font-size:13px;
+                            "
+                            data-i18n="trendDescription"
+                        >
+                            د هرې میاشتې د نویو ثبتونو شمېر
+                        </p>
+
+                    </div>
+
+                    <div
+                        class="badge badge-info"
+                        id="monthlyTrendBadge"
+                    >
+                        ۰
+                    </div>
+
+                </div>
+
+                <div
+                    id="monthlyTrendChart"
+                    class="analytics-bars"
+                    role="group"
+                    aria-label="د تېرو ۱۲ میاشتو د ثبتونو بهیر"
+                ></div>
+
+            </section>
+
+
+
+            <!-- =========================================
                  د فورم ډولونو راپور
             ========================================== -->
 
@@ -1081,6 +1147,8 @@
 
                 </div>
 
+
+                <div id="categoryChart" class="analytics-bars" role="group" aria-label="د فورم ډولونو د شمېر چارټ"></div>
 
                 <div class="table-container">
 
@@ -1181,6 +1249,8 @@
 
                 </div>
 
+
+                <div id="provinceChart" class="analytics-bars" role="group" aria-label="د ولایتونو د ثبتونو شمېر چارټ"></div>
 
                 <div class="table-container">
 
@@ -1595,5 +1665,6 @@
 </style>
 
 
+  <script type="module" src="./route-guard.js"></script>
 </body>
 </html>

@@ -1432,12 +1432,14 @@
 
     </style>
 
+
+    <link rel="stylesheet" href="./modern-dark.css">
 </head>
 
 
 <body
     data-settings-page="true"
->
+ data-required-permission="settingsView">
 
 
 <header class="main-header">
@@ -5229,6 +5231,14 @@ const el = {
    State
 ========================================================= */
 
+let settingsSession = null;
+
+function canManageSettings() {
+    const role = String(settingsSession?.profile?.role || "").toLowerCase();
+    if (role === "superadmin") return true;
+    return settingsSession?.profile?.permissions?.settingsManage === true;
+}
+
 let dirty = false;
 
 let busy = false;
@@ -7546,6 +7556,10 @@ async function handleSave(
 
     event.preventDefault();
 
+    if (!canManageSettings()) {
+        showMessage("ستاسې حساب د عمومي تنظیماتو د بدلولو اجازه نه لري.", "danger");
+        return;
+    }
 
     if (
         busy
@@ -7731,6 +7745,11 @@ async function handleSave(
 
 async function handleReset() {
 
+    if (!canManageSettings()) {
+        showMessage("ستاسې حساب د عمومي تنظیماتو د بدلولو اجازه نه لري.", "danger");
+        return;
+    }
+
     if (
         busy
     ) {
@@ -7841,7 +7860,7 @@ async function handleReset() {
    Export
 ========================================================= */
 
-function exportSettings() {
+async function exportSettings() {
 
     try {
 
@@ -7865,45 +7884,32 @@ function exportSettings() {
             );
 
 
-        const url =
-            URL.createObjectURL(
-                blob
+        if (window.AndroidDownloadBridge?.saveFile) {
+            const dataUrl = await new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(String(reader.result || ""));
+                reader.onerror = () => reject(reader.error || new Error("File read failed"));
+                reader.readAsDataURL(blob);
+            });
+            const base64 = dataUrl.split(",")[1] || "";
+            if (!base64 || base64.length > 30000000) {
+                throw new Error("Settings export exceeds Android save limit");
+            }
+            window.AndroidDownloadBridge.saveFile(
+                base64,
+                "system-settings-backup.json",
+                "application/json"
             );
-
-
-        const link =
-            document.createElement(
-                "a"
-            );
-
-
-        link.href =
-            url;
-
-
-        link.download =
-            "system-settings-backup.json";
-
-
-        document.body.appendChild(
-            link
-        );
-
-
-        link.click();
-
-
-        link.remove();
-
-
-        setTimeout(
-            () => {
-                URL.revokeObjectURL(
-                    url
-                );
-            },
-            1000
-        );
+        } else {
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = "system-settings-backup.json";
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
 
 
         showMessage(
@@ -8421,6 +8427,17 @@ listenAuth(
         }
 
 
+        settingsSession = session;
+        const manageAllowed = canManageSettings();
+        el.saveBtn.disabled = !manageAllowed;
+        el.resetBtn.disabled = !manageAllowed;
+        el.importBtn.disabled = !manageAllowed;
+        el.fileInput.disabled = !manageAllowed;
+
+        if (!manageAllowed) {
+            showMessage("تاسې تنظیمات لیدلی شئ؛ د بدلولو لپاره د Super Admin له خوا settingsManage اجازه درکړل شي.", "warning");
+        }
+
         await initializePage();
     }
 );
@@ -8714,5 +8731,6 @@ if (
 <script src="./pwa.js"></script>
 
 
+  <script type="module" src="./route-guard.js"></script>
 </body>
 </html>

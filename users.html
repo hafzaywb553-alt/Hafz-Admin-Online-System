@@ -388,7 +388,7 @@
 </head>
 
 
-<body>
+<body data-required-permission="usersManage">
 
 <div class="users-page">
 
@@ -805,6 +805,51 @@
      JAVASCRIPT
 ====================================== -->
 
+<dialog id="permissionsDialog" style="width:min(92vw,680px);max-height:85vh;overflow:auto;border:1px solid var(--border-color);border-radius:16px;padding:20px;background:var(--surface-color);color:var(--text-color)">
+  <form id="permissionsForm">
+    <h2 style="margin-top:0">د کاروونکي تفصیلي صلاحیتونه</h2>
+    <p id="permissionsTargetLabel" style="color:var(--muted-color)"></p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
+      <label><input type="checkbox" name="recordsRead"> د ریکارډونو لیدل</label>
+      <label><input type="checkbox" name="recordsCreate"> د نویو ریکارډونو ثبتول</label>
+      <label><input type="checkbox" name="recordsUpdate"> د ریکارډونو سمول</label>
+      <label><input type="checkbox" name="recordsDelete"> د ریکارډونو حذفول</label>
+      <label><input type="checkbox" name="reportsView"> د راپورونو لیدل</label>
+      <label><input type="checkbox" name="reportsExport"> د راپورونو صادرول</label>
+      <label><input type="checkbox" name="settingsView"> د تنظیماتو لیدل</label>
+      <label><input type="checkbox" name="settingsManage"> د عمومي تنظیماتو بدلول</label>
+      <label><input type="checkbox" name="formFieldsManage"> د فورمو او فیلډونو تنظیمول</label>
+      <label><input type="checkbox" name="presenceView"> د فعالو کاروونکو لیدل</label>
+      <label><input type="checkbox" name="presenceWrite"> د خپل حضور ثبتول</label>
+      <label><input type="checkbox" name="tasksView"> د دندو لیدل</label>
+      <label><input type="checkbox" name="tasksManage"> د دندو مدیریت</label>
+      <label><input type="checkbox" name="tasksProgress"> د خپلو دندو حالت بدلول</label>
+      <label><input type="checkbox" name="tasksAssign"> دندې سپارل</label>
+      <label><input type="checkbox" name="notificationsRead"> خبرتیاوې لیدل</label>
+      <label><input type="checkbox" name="notificationsMarkRead"> خبرتیاوې لوستل شوې نښه کول</label>
+      <label><input type="checkbox" name="documentsRead"> د اسنادو لیدل/ښکته کول</label>
+      <label><input type="checkbox" name="documentsUpload"> اسناد پورته کول</label>
+      <label><input type="checkbox" name="documentsDelete"> اسناد حذفول</label>
+      <label><input type="checkbox" name="reviewsView"> د ارزونې غوښتنې لیدل</label>
+      <label><input type="checkbox" name="reviewsSubmit"> د ارزونې غوښتنې ثبتول</label>
+      <label><input type="checkbox" name="auditRead"> د امنیتي فعالیتونو تاریخ لیدل</label>
+      <label><input type="checkbox" name="auditWrite"> د خپل فعالیت تاریخ ثبتول</label>
+      <label><input type="checkbox" name="commentsView"> د ډشبورډ تبصرې لیدل</label>
+      <label><input type="checkbox" name="commentsCreate"> تبصرې لیکل</label>
+      <label><input type="checkbox" name="commentsInteract"> لایک او زړه ورکول</label>
+      <label><input type="checkbox" name="commentsModerate"> د نورو تبصرو حذفول</label>
+      <label><input type="checkbox" name="dailyContentView"> ورځنی اسلامي معلومات لیدل</label>
+      <label><input type="checkbox" name="dailyContentManage"> ورځنی اسلامي معلومات بدلول</label>
+      <label><input type="checkbox" name="usersManage"> د کاروونکو مدیریت</label>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-start;flex-wrap:wrap;margin-top:20px">
+      <button type="submit" class="btn-primary" id="savePermissionsBtn">صلاحیتونه خوندي کړه</button>
+      <button type="button" class="btn-warning" id="cancelPermissionsBtn">لغوه</button>
+    </div>
+    <p style="color:var(--muted-color);font-size:12px">دا تنظیمات د اړوندو Firestore امنیتي قواعدو له خوا هم تطبیقېږي؛ یوازې د تڼیو پټول نه دي.</p>
+  </form>
+</dialog>
+
 <script
     type="module"
     src="./users.js"
@@ -812,5 +857,6 @@
 <script
     src="./pwa.js"
 ></script>
+  <script type="module" src="./route-guard.js"></script>
 </body>
 </html>

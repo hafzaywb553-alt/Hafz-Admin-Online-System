@@ -39,6 +39,8 @@ let currentUser = null;
 
 let currentRole = "";
 
+let currentPermissions = {};
+
 let state = {
     شیتونه: []
 };
@@ -156,8 +158,11 @@ function deep(
 function isSuper() {
 
     return (
-        currentRole ===
-        "superadmin"
+        currentRole === "superadmin" ||
+        (
+            currentRole === "admin" &&
+            currentPermissions.formFieldsManage === true
+        )
     );
 
 }
@@ -7795,6 +7800,7 @@ listenAuth(
 
             currentRole =
                 clean(
+                    session.profile?.role ||
                     session.role ||
                     session.user?.role ||
                     currentUser?.role ||
@@ -7802,10 +7808,14 @@ listenAuth(
                 )
                 .toLowerCase();
 
+            currentPermissions =
+                session.profile?.permissions ||
+                session.permissions ||
+                {};
 
             if (
-                !currentRole &&
-                currentUser?.uid
+                currentUser?.uid &&
+                (!currentRole || !Object.keys(currentPermissions).length)
             ) {
 
                 try {
@@ -7825,11 +7835,16 @@ listenAuth(
                     ) {
 
                         currentRole =
+                            currentRole ||
                             clean(
                                 adminSnap.data()?.role ||
                                 ""
                             )
                             .toLowerCase();
+
+                        currentPermissions =
+                            adminSnap.data()?.permissions ||
+                            currentPermissions;
 
                     }
 

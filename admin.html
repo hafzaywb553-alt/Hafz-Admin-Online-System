@@ -331,9 +331,11 @@
         content="default"
     >
 
+
+    <link rel="stylesheet" href="./modern-dark.css">
 </head>
 
-<body>
+<body data-required-permission="usersManage">
 
 <header class="main-header">
 
@@ -1176,5 +1178,6 @@
 
 <script type="module" src="./settings-apply.js"></script>
 
+  <script type="module" src="./route-guard.js"></script>
 </body>
 </html>

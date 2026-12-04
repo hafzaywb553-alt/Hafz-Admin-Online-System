@@ -59,7 +59,7 @@ export const DEFAULT_SETTINGS = {
 
     numberSystem: "local",
 
-    theme: "light",
+    theme: "dark",
 
     background: "natural",
 
