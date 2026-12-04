@@ -18,6 +18,10 @@ service firebase.storage {
         && profile().active == true
         && profile().role == "superadmin";
     }
+    function canDeleteDocuments() {
+      return superAdmin()
+        || (activeAdmin() && profile().get("permissions", {}).get("documentsDelete", false) == true);
+    }
 
     match /documents/{uploaderUid}/{fileId} {
       // Internal documents are available only to active administrative accounts.
@@ -43,7 +47,7 @@ service firebase.storage {
 
       // Replacing an uploaded object is not supported; upload a new document instead.
       allow update: if false;
-      allow delete: if superAdmin();
+      allow delete: if canDeleteDocuments();
     }
 
     match /{allPaths=**} {

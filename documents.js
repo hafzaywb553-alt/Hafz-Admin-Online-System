@@ -28,6 +28,15 @@ function isAdmin() {
   return ["admin", "superadmin"].includes(safe(session?.profile?.role).toLowerCase());
 }
 function isSuperAdmin() { return safe(session?.profile?.role).toLowerCase() === "superadmin"; }
+function hasPermission(key, fallback = false) {
+  if (isSuperAdmin()) return true;
+  const permissions = session?.profile?.permissions;
+  if (permissions && Object.prototype.hasOwnProperty.call(permissions, key)) return permissions[key] === true;
+  return fallback;
+}
+function canReadDocuments() { return isAdmin() && hasPermission("documentsRead", true); }
+function canUploadDocuments() { return isAdmin() && hasPermission("documentsUpload", true); }
+function canDeleteDocuments() { return isAdmin() && hasPermission("documentsDelete", false); }
 function showMessage(message, kind = "success") {
   const box = $("dcMessage");
   box.textContent = safe(message);
@@ -80,7 +89,7 @@ function render() {
     download.textContent = "ښکته کول";
     download.addEventListener("click", () => openDocument(item, true));
     actions.append(open, download);
-    if (isSuperAdmin()) {
+    if (canDeleteDocuments()) {
       const remove = document.createElement("button");
       remove.type = "button";
       remove.className = "btn btn-secondary";
@@ -127,7 +136,7 @@ async function openDocument(item, download = false) {
 }
 
 async function loadDocuments() {
-  if (!isAdmin()) return;
+  if (!canReadDocuments()) return;
   try {
     const snapshot = await getDocs(query(
       collection(db, "documents"),
@@ -143,7 +152,7 @@ async function loadDocuments() {
 }
 async function uploadDocument(event) {
   event.preventDefault();
-  if (!isAdmin()) return showMessage("یوازې فعال اداري حساب سند پورته کولای شي.", "error");
+  if (!canUploadDocuments()) return showMessage("ستاسې حساب د اسنادو د پورته کولو اجازه نه لري.", "error");
   const file = $("documentFile").files?.[0];
   if (!file) return showMessage("لومړی د سند فایل وټاکئ.", "error");
   if (!ALLOWED_TYPES.has(file.type)) return showMessage("دا فایل ډول نه منل کېږي؛ PDF، Word، Excel یا انځور وټاکئ.", "error");
@@ -186,7 +195,7 @@ async function uploadDocument(event) {
   }
 }
 async function removeDocument(item) {
-  if (!isSuperAdmin() || !window.confirm("ایا دا سند د تل لپاره حذفوئ؟")) return;
+  if (!canDeleteDocuments() || !window.confirm("ایا دا سند د تل لپاره حذفوئ؟")) return;
   try {
     await deleteObject(ref(storage, item.storagePath));
     await deleteDoc(doc(db, "documents", item.id));
@@ -209,11 +218,11 @@ $("logoutBtn").addEventListener("click", async () => {
 listenAuth(async (nextSession) => {
   if (!nextSession) { window.location.replace("./login.html"); return; }
   session = nextSession;
-  if (!isAdmin()) {
-    showMessage("دا برخه یوازې د فعالو Admin او Super Admin حسابونو لپاره ده.", "error");
+  if (!canReadDocuments()) {
+    showMessage("ستاسې حساب د اسنادو د لیدلو اجازه نه لري.", "error");
     $("documentList").textContent = "اجازه نشته.";
     return;
   }
-  $("uploadPanel").hidden = false;
+  $("uploadPanel").hidden = !canUploadDocuments();
   await loadDocuments();
 });

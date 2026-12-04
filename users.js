@@ -464,15 +464,43 @@ function getFilteredAdmins() {
 
 
 const PERMISSION_LABELS = {
-    recordsRead: "د ریکارډونو لیدل",
-    recordsCreate: "د نویو ریکارډونو ثبتول",
-    recordsUpdate: "د ریکارډونو سمول",
-    tasksAssign: "دندې سپارل",
-    documentsRead: "د اسنادو لیدل",
-    documentsUpload: "اسناد پورته کول",
-    reviewsView: "د ارزونې غوښتنې لیدل",
-    reviewsSubmit: "د ارزونې غوښتنې ثبتول"
+    recordsRead: "د ریکارډونو لیدل", recordsCreate: "د نویو ریکارډونو ثبتول",
+    recordsUpdate: "د ریکارډونو سمول", recordsDelete: "د ریکارډونو حذفول",
+    reportsView: "د راپورونو لیدل", reportsExport: "د راپورونو صادرول",
+    settingsView: "د تنظیماتو لیدل", settingsManage: "د عمومي تنظیماتو بدلول",
+    formFieldsManage: "د فورمو او فیلډونو تنظیمول", presenceView: "د فعالو کاروونکو لیدل",
+    presenceWrite: "د خپل حضور ثبتول", tasksView: "د دندو لیدل", tasksManage: "د دندو مدیریت",
+    tasksProgress: "د خپلو دندو حالت بدلول", tasksAssign: "دندې سپارل",
+    notificationsRead: "خبرتیاوې لیدل", notificationsMarkRead: "خبرتیاوې لوستل شوې نښه کول",
+    documentsRead: "د اسنادو لیدل/ښکته کول", documentsUpload: "اسناد پورته کول",
+    documentsDelete: "اسناد حذفول", reviewsView: "د ارزونې غوښتنې لیدل",
+    reviewsSubmit: "د ارزونې غوښتنې ثبتول", auditRead: "د امنیتي فعالیتونو تاریخ لیدل",
+    auditWrite: "د خپل فعالیت تاریخ ثبتول", commentsView: "د ډشبورډ تبصرې لیدل",
+    commentsCreate: "تبصرې لیکل", commentsInteract: "لایک او زړه ورکول",
+    commentsModerate: "د نورو تبصرو حذفول", dailyContentView: "ورځنی اسلامي معلومات لیدل",
+    dailyContentManage: "ورځنی اسلامي معلومات بدلول", usersManage: "د کاروونکو مدیریت"
 };
+function permissionDefault(role, key) {
+    const normalizedRole = cleanText(role).toLowerCase();
+    const admin = normalizedRole === "admin" || normalizedRole === "superadmin";
+    const superAdmin = normalizedRole === "superadmin";
+    const memberDefaults = new Set([
+        "recordsRead", "settingsView", "presenceView", "presenceWrite", "tasksView",
+        "tasksProgress", "notificationsRead", "notificationsMarkRead", "commentsView",
+        "commentsCreate", "commentsInteract", "dailyContentView", "auditWrite"
+    ]);
+    const adminDefaults = new Set([
+        "recordsCreate", "recordsUpdate", "reportsView", "reportsExport", "tasksAssign",
+        "tasksManage", "documentsRead", "documentsUpload", "reviewsView", "reviewsSubmit"
+    ]);
+    const superOnly = new Set([
+        "recordsDelete", "settingsManage", "formFieldsManage", "documentsDelete",
+        "auditRead", "commentsModerate", "dailyContentManage", "usersManage"
+    ]);
+    if (superOnly.has(key)) return superAdmin;
+    return memberDefaults.has(key) || (admin && adminDefaults.has(key));
+}
+let permissionTargetUid = "";
 let permissionTargetUid = "";
 
 function openPermissionsDialog(admin) {
@@ -491,7 +519,7 @@ function openPermissionsDialog(admin) {
         const input = document.querySelector(
             '#permissionsForm input[name="' + key + '"]'
         );
-        const fallback = key === "recordsRead" || admin.role === "admin";
+        const fallback = permissionDefault(admin.role, key);
         input.checked = Object.prototype.hasOwnProperty.call(existing, key)
             ? existing[key] === true
             : fallback;
