@@ -195,6 +195,18 @@ service cloud.firestore {
 
         }
 
+        // Per-account grants. Profiles without a permissions map keep
+        // legacy role behavior via the supplied defaultValue.
+        function hasPermission(permission, defaultValue) {
+            return isSuperAdmin()
+                || (
+                    hasValidAdminProfile()
+                    && adminData(request.auth.uid)
+                        .get("permissions", {})
+                        .get(permission, defaultValue) == true
+                );
+        }
+
 
         // =========================================================
         // RECORD VISIBILITY
@@ -472,6 +484,10 @@ service cloud.firestore {
 
                     &&
 
+                    hasPermission("recordsRead", true)
+
+                    &&
+
                     !recordHidden();
 
 
@@ -529,6 +545,10 @@ service cloud.firestore {
 
                     &&
 
+                    hasPermission("recordsCreate", true)
+
+                    &&
+
                     !newRecordHidden()
 
                     &&
@@ -572,6 +592,10 @@ service cloud.firestore {
                 if
 
                     isAdmin()
+
+                    &&
+
+                    hasPermission("recordsUpdate", true)
 
                     &&
 
@@ -911,10 +935,11 @@ service cloud.firestore {
         // =========================================================
 
         match /documents/{documentId} {
-            allow get, list: if isAdmin();
+            allow get, list: if isAdmin() && hasPermission("documentsRead", true);
 
             allow create:
                 if isAdmin()
+                && hasPermission("documentsUpload", true)
                 && request.resource.data.keys().hasAll([
                     "name", "contentType", "size", "category", "description",
                     "recordId", "storagePath", "uploadedBy", "uploadedByName", "createdAt"
@@ -959,10 +984,11 @@ service cloud.firestore {
         // =========================================================
 
         match /record_reviews/{reviewId} {
-            allow get, list: if isAdmin();
+            allow get, list: if isAdmin() && hasPermission("reviewsView", true);
 
             allow create:
                 if isAdmin()
+                && hasPermission("reviewsSubmit", true)
                 && request.resource.data.keys().hasAll([
                     "recordId", "submittedBy", "submittedByName", "status", "submittedAt"
                 ])
@@ -1048,6 +1074,8 @@ service cloud.firestore {
             allow create:
                 if
                     isAdmin()
+                    &&
+                    hasPermission("tasksAssign", true)
                     &&
                     request.resource.data.keys().hasAll([
                         "title",
