@@ -276,6 +276,46 @@ service cloud.firestore {
 
         }
 
+        function adminReviewFieldsAllowed() {
+            return
+                (
+                    request.resource.data.get("reviewStatus", null)
+                        == resource.data.get("reviewStatus", null)
+                    &&
+                    request.resource.data.get("reviewRequestId", null)
+                        == resource.data.get("reviewRequestId", null)
+                    &&
+                    request.resource.data.get("reviewedBy", null)
+                        == resource.data.get("reviewedBy", null)
+                    &&
+                    request.resource.data.get("reviewedByName", null)
+                        == resource.data.get("reviewedByName", null)
+                    &&
+                    request.resource.data.get("reviewedAt", null)
+                        == resource.data.get("reviewedAt", null)
+                    &&
+                    request.resource.data.get("reviewNote", null)
+                        == resource.data.get("reviewNote", null)
+                )
+                ||
+                (
+                    request.resource.data.get("reviewStatus", null) == "pending"
+                    &&
+                    request.resource.data.get("reviewRequestId", "") is string
+                    &&
+                    request.resource.data.get("reviewRequestId", "").size() > 0
+                    &&
+                    request.resource.data.get("reviewedBy", null) == null
+                    &&
+                    request.resource.data.get("reviewedByName", "") == ""
+                    &&
+                    request.resource.data.get("reviewedAt", null) == null
+                    &&
+                    request.resource.data.get("reviewNote", "") == ""
+                );
+        }
+
+
 
         // =========================================================
         // ADMINS
@@ -536,6 +576,10 @@ service cloud.firestore {
                     &&
 
                     !recordHidden()
+
+                    &&
+
+                    adminReviewFieldsAllowed()
 
                     &&
 
@@ -859,6 +903,79 @@ service cloud.firestore {
                         ==
                         uid;
 
+        }
+
+
+        // =========================================================
+        // RECORD REVIEW / APPROVAL
+        // =========================================================
+
+        match /record_reviews/{reviewId} {
+            allow get, list: if isAdmin();
+
+            allow create:
+                if isAdmin()
+                && request.resource.data.keys().hasAll([
+                    "recordId", "submittedBy", "submittedByName", "status", "submittedAt"
+                ])
+                && request.resource.data.keys().hasOnly([
+                    "recordId", "submittedBy", "submittedByName", "status", "submittedAt"
+                ])
+                && request.resource.data.recordId is string
+                && request.resource.data.recordId.size() > 0
+                && request.resource.data.submittedBy == request.auth.uid
+                && request.resource.data.submittedByName is string
+                && request.resource.data.status == "pending"
+                && request.resource.data.submittedAt is timestamp;
+
+            // Only Super Admin can make the final decision.
+            allow update:
+                if isSuperAdmin()
+                && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                    "status", "decisionNote", "reviewedBy", "reviewedByName", "reviewedAt"
+                ])
+                && request.resource.data.status in ["approved", "rejected"]
+                && request.resource.data.decisionNote is string
+                && request.resource.data.decisionNote.size() <= 1000
+                && request.resource.data.reviewedBy == request.auth.uid
+                && request.resource.data.reviewedByName is string
+                && request.resource.data.reviewedAt is timestamp
+                ||
+                (
+                    isAdmin()
+                    && resource.data.submittedBy == request.auth.uid
+                    && resource.data.status == "pending"
+                    && request.resource.data.status == "superseded"
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                        "status", "supersededAt"
+                    ])
+                    && request.resource.data.supersededAt is timestamp
+                );
+
+            allow delete: if false;
+        }
+
+        match /record_review_events/{eventId} {
+            allow get, list: if isAdmin();
+
+            allow create:
+                if isAdmin()
+                && request.resource.data.keys().hasAll([
+                    "reviewId", "recordId", "action", "actorUid", "actorName", "note", "createdAt"
+                ])
+                && request.resource.data.keys().hasOnly([
+                    "reviewId", "recordId", "action", "actorUid", "actorName", "note", "createdAt"
+                ])
+                && request.resource.data.reviewId is string
+                && request.resource.data.recordId is string
+                && request.resource.data.action in ["submitted", "approved", "rejected"]
+                && request.resource.data.actorUid == request.auth.uid
+                && request.resource.data.actorName is string
+                && request.resource.data.note is string
+                && request.resource.data.note.size() <= 1000
+                && request.resource.data.createdAt is timestamp;
+
+            allow update, delete: if false;
         }
 
 
