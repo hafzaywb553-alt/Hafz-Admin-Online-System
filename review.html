@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ps" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080f12">
+  <title>د ثبتونو تایید او ارزونه | اداري مرکز</title>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./modern-dark.css">
+  <style>
+    .rv-wrap{max-width:1280px;margin:0 auto;padding:22px;display:grid;gap:16px}
+    .rv-head,.rv-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+    .rv-card{background:var(--surface-color);border:1px solid var(--border-color);border-radius:16px;padding:16px;display:grid;gap:10px}
+    .rv-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .rv-item{background:var(--surface-alt);border:1px solid var(--border-color);border-radius:11px;padding:10px;min-width:0}
+    .rv-label{font-size:12px;color:var(--muted-color);margin-bottom:4px}
+    .rv-value{font-weight:700;overflow-wrap:anywhere}
+    .rv-muted{color:var(--muted-color);font-size:13px}
+    .rv-alert{display:none;padding:12px;border-radius:12px}
+    .rv-alert.show{display:block}
+    .rv-alert.error{background:rgba(220,38,38,.12);color:#fca5a5}
+    .rv-alert.success{background:rgba(22,163,74,.12);color:#86efac}
+    .rv-tag{display:inline-flex;padding:4px 10px;border:1px solid var(--border-color);border-radius:999px;font-size:12px}
+    @media(max-width:680px){.rv-wrap{padding:12px}.rv-grid{grid-template-columns:1fr}.rv-card{padding:12px}}
+  </style>
+</head>
+<body>
+  <header class="main-header">
+    <div class="header-brand"><div class="header-logo">✅</div><div class="header-title">د تایید او ارزونې مرکز</div></div>
+    <div class="header-actions">
+      <button type="button" id="refreshBtn" title="تازه کول">🔄</button>
+      <button type="button" id="backBtn" title="کورپاڼه">🏠</button>
+      <button type="button" id="logoutBtn" title="وتل">🚪</button>
+    </div>
+  </header>
+  <main class="rv-wrap">
+    <section class="rv-head">
+      <div><h1 style="margin:0">د ثبتونو تایید او ارزونه</h1><p class="rv-muted">یوازې ستر اډمین کولای شي ثبتونه تایید یا رد کړي؛ د هرې پرېکړې تاریخ ساتل کېږي.</p></div>
+      <span class="rv-tag" id="reviewerBadge">حساب تصدیق کېږي...</span>
+    </section>
+    <div id="reviewMessage" class="rv-alert" role="status" aria-live="polite"></div>
+    <section class="rv-head"><h2 style="margin:0">د تایید په تمه ثبتونه</h2><span class="rv-tag" id="pendingCount">۰</span></section>
+    <div id="reviewList"><article class="rv-card"><div class="rv-muted">معلومات لوډ کېږي...</div></article></div>
+  </main>
+  <script type="module" src="./review.js"></script>
+</body>
+</html>
