@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ps" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080f12">
+  <title>د اسنادو مرکز | اداري مرکز</title>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./modern-dark.css">
+  <style>
+    .dc-wrap{max-width:1200px;margin:0 auto;padding:22px;display:grid;gap:16px}
+    .dc-card{background:var(--surface-color);border:1px solid var(--border-color);border-radius:16px;padding:18px;display:grid;gap:12px}
+    .dc-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .dc-field{display:grid;gap:6px}
+    .dc-field input,.dc-field select,.dc-field textarea{width:100%;box-sizing:border-box}
+    .dc-wide{grid-column:1/-1}
+    .dc-list{display:grid;gap:10px}
+    .dc-item{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:13px;border:1px solid var(--border-color);border-radius:12px}
+    .dc-meta{color:var(--muted-color);font-size:12px}
+    .dc-actions{display:flex;gap:8px;flex-wrap:wrap}
+    .dc-alert{display:none;padding:11px;border-radius:12px}
+    .dc-alert.show{display:block}
+    .dc-alert.error{background:rgba(220,38,38,.12);color:#fca5a5}
+    .dc-alert.success{background:rgba(22,163,74,.12);color:#86efac}
+    @media(max-width:650px){.dc-wrap{padding:12px}.dc-form{grid-template-columns:1fr}.dc-wide{grid-column:auto}.dc-card{padding:13px}}
+  </style>
+</head>
+<body>
+  <header class="main-header">
+    <div class="header-brand"><div class="header-logo">📁</div><div class="header-title">د اسنادو مرکز</div></div>
+    <div class="header-actions">
+      <button type="button" id="refreshBtn" title="تازه کول">🔄</button>
+      <button type="button" id="backBtn" title="کورپاڼه">🏠</button>
+      <button type="button" id="logoutBtn" title="وتل">🚪</button>
+    </div>
+  </header>
+  <main class="dc-wrap">
+    <section><h1 style="margin:0">د اسنادو مرکز</h1><p class="dc-meta">PDF، Word، Excel او انځورونه په خوندي Firebase Storage کې ساتل کېږي. د سند لیدل د فعالو اداري حسابونو لپاره محدود دي.</p></section>
+    <div id="dcMessage" class="dc-alert" role="status" aria-live="polite"></div>
+    <section class="dc-card" id="uploadPanel" hidden>
+      <h2 style="margin:0">نوی سند پورته کول</h2>
+      <form id="documentForm" class="dc-form">
+        <label class="dc-field dc-wide">د سند فایل
+          <input type="file" id="documentFile" accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg,.webp" required>
+        </label>
+        <label class="dc-field">د سند ډول
+          <select id="documentCategory" class="form-control">
+            <option value="general">عمومي سند</option><option value="personnel">د پرسونل سند</option><option value="administrative">اداري مکتوب</option><option value="report">راپور</option><option value="other">نور</option>
+          </select>
+        </label>
+        <label class="dc-field">اړوند ریکارډ ID (اختیاري)
+          <input id="documentRecordId" class="form-control" maxlength="128" autocomplete="off">
+        </label>
+        <label class="dc-field dc-wide">یادښت (اختیاري)
+          <textarea id="documentDescription" class="form-control" rows="2" maxlength="500"></textarea>
+        </label>
+        <div class="dc-actions dc-wide"><button id="uploadBtn" class="btn btn-primary" type="submit">سند پورته کړه</button></div>
+      </form>
+      <p class="dc-meta">اعظمي اندازه: ۲۰ MB. د سند اصلي فایل یوازې په خوندي زېرمتون کې ساتل کېږي، عامه لینک نه جوړېږي.</p>
+    </section>
+    <section class="dc-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0">خوندي شوي اسناد</h2><span class="dc-meta" id="documentCount">۰</span></div>
+      <div id="documentList" class="dc-list"><p class="dc-meta">اسناد لوډ کېږي...</p></div>
+    </section>
+  </main>
+  <script type="module" src="./documents.js"></script>
+</body>
+</html>
