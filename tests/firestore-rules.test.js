@@ -46,6 +46,19 @@ before(async () => {
       }),
       setDoc(doc(db, "admins", "user-b"), {
         uid: "user-b", email: "user-b@example.test", role: "user", active: true
+      }),
+      setDoc(doc(db, "records", "record-a"), {
+        formNumber: "1001",
+        firstName: "Test",
+        reviewStatus: "pending",
+        reviewRequestId: "review-a"
+      }),
+      setDoc(doc(db, "record_reviews", "review-a"), {
+        recordId: "record-a",
+        submittedBy: "admin-1",
+        submittedByName: "Admin",
+        status: "pending",
+        submittedAt: Timestamp.now()
       })
     ]);
   });
@@ -168,5 +181,91 @@ test("Normal member cannot create workflow tasks or notifications", async () => 
     createdBy: "user-a",
     createdAt: now,
     read: false
+  }));
+});
+
+
+test("Admin can submit a pending review but cannot approve it", async () => {
+  const db = testEnv.authenticatedContext("admin-1", {
+    email: "admin@example.test"
+  }).firestore();
+  const now = Timestamp.now();
+
+  await assertSucceeds(setDoc(doc(db, "record_reviews", "review-admin-new"), {
+    recordId: "record-a",
+    submittedBy: "admin-1",
+    submittedByName: "Admin",
+    status: "pending",
+    submittedAt: now
+  }));
+
+  await assertSucceeds(setDoc(doc(db, "record_review_events", "event-admin-new"), {
+    reviewId: "review-admin-new",
+    recordId: "record-a",
+    action: "submitted",
+    actorUid: "admin-1",
+    actorName: "Admin",
+    note: "",
+    createdAt: now
+  }));
+
+  await assertFails(updateDoc(doc(db, "record_reviews", "review-a"), {
+    status: "approved",
+    decisionNote: "",
+    reviewedBy: "admin-1",
+    reviewedByName: "Admin",
+    reviewedAt: now
+  }));
+});
+
+test("Only Super Admin can decide a review and append immutable history", async () => {
+  const db = testEnv.authenticatedContext("super-1", {
+    email: "super@example.test"
+  }).firestore();
+  const now = Timestamp.now();
+
+  await assertSucceeds(updateDoc(doc(db, "record_reviews", "review-a"), {
+    status: "approved",
+    decisionNote: "Verified.",
+    reviewedBy: "super-1",
+    reviewedByName: "Super Admin",
+    reviewedAt: now
+  }));
+
+  await assertSucceeds(updateDoc(doc(db, "records", "record-a"), {
+    reviewStatus: "approved",
+    reviewedBy: "super-1",
+    reviewedByName: "Super Admin",
+    reviewedAt: now,
+    reviewNote: "Verified."
+  }));
+
+  await assertSucceeds(setDoc(doc(db, "record_review_events", "event-approved"), {
+    reviewId: "review-a",
+    recordId: "record-a",
+    action: "approved",
+    actorUid: "super-1",
+    actorName: "Super Admin",
+    note: "Verified.",
+    createdAt: now
+  }));
+
+  await assertFails(updateDoc(doc(db, "record_review_events", "event-approved"), {
+    note: "Altered history"
+  }));
+});
+
+test("A regular member cannot read or create review requests", async () => {
+  const db = testEnv.authenticatedContext("user-a", {
+    email: "user-a@example.test"
+  }).firestore();
+
+  await assertFails(getDoc(doc(db, "record_reviews", "review-a")));
+  await assertFails(setDoc(doc(db, "record_reviews", "review-user"), {
+    recordId: "record-a",
+    submittedBy: "user-a",
+    submittedByName: "Member",
+    status: "pending",
+    submittedAt: Timestamp.now()
   }));
 });
