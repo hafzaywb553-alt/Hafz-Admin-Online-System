@@ -12,6 +12,7 @@ PAGES = [
     "search.html",
     "settings.html",
     "workbench.html",
+    "review.html",
 ]
 
 def fail(message: str) -> None:
@@ -65,12 +66,21 @@ for test_marker in [
     "A different member cannot read",
     "Member can read and mark only their own notification",
     "Normal member cannot create workflow tasks",
+    "Admin can submit a pending review but cannot approve it",
+    "Only Super Admin can decide a review",
+    "A regular member cannot read or create review requests",
 ]:
     if test_marker not in rules_test_text:
         fail(f"Missing Firestore permission test: {test_marker}")
 
 if "workflow_tasks" not in workbench_js or "notifications" not in workbench_js:
     fail("Task and notification module is incomplete")
+
+review_js = (ROOT / "review.js").read_text(encoding="utf-8")
+if "record_reviews" not in review_js or "record_review_events" not in review_js:
+    fail("Record review center is missing review requests or decision history")
+if "runTransaction(db" not in review_js or "reviewedAt" not in review_js:
+    fail("Review decisions must be committed atomically with the source record")
 if "listenAuth(" not in workbench_js or "writeBatch(db)" not in workbench_js:
     fail("Task module must use authenticated atomic task/notification writes")
 
@@ -78,6 +88,8 @@ rules_text = (ROOT / "firestore.rules").read_text(encoding="utf-8")
 for marker in [
     "match /workflow_tasks/{taskId}",
     "match /notifications/{notificationId}",
+    "match /record_reviews/{reviewId}",
+    "match /record_review_events/{eventId}",
     'resource.data.assignedTo == request.auth.uid',
     'resource.data.targetUid == request.auth.uid',
 ]:
@@ -88,12 +100,16 @@ dashboard = (ROOT / "dashboard.html").read_text(encoding="utf-8")
 dashboard_js = (ROOT / "dashboard.js").read_text(encoding="utf-8")
 if 'id="workbenchMenuBtn"' not in dashboard:
     fail("Dashboard workbench navigation button is missing")
+if 'id="reviewMenuBtn"' not in dashboard:
+    fail("Dashboard review navigation button is missing")
 if '"./workbench.html"' not in dashboard_js:
     fail("Dashboard workbench navigation route is missing")
 
 service_worker = (ROOT / "sw.js").read_text(encoding="utf-8")
 if '"./workbench.html"' not in service_worker or '"./workbench.js"' not in service_worker:
     fail("PWA app shell does not include the workbench")
+if '"./review.html"' not in service_worker or '"./review.js"' not in service_worker:
+    fail("PWA app shell does not include the review center")
 
 settings = (ROOT / "settings.js").read_text(encoding="utf-8")
 if not re.search(r'\btheme\s*:\s*"dark"', settings):
