@@ -8,6 +8,11 @@
 import { db, auth } from "./firebase.js";
 
 import {
+    writeAudit,
+    AUDIT_ACTIONS
+} from "./audit.js";
+
+import {
     collection,
     doc,
     getDoc,
@@ -3213,6 +3218,13 @@ async function registerPerson(
         );
 
 
+        // ثبت د Audit تاریخچې ته هم ورزیاتېږي؛ شخصي معلومات پکې نه ساتل کېږي.
+        await writeAudit(
+            AUDIT_ACTIONS.REGISTER,
+            `Record ID: ${recordRef.id}`
+        );
+
+
         return {
 
             success:
@@ -3582,6 +3594,13 @@ async function updateRegistration(
                 }
 
             }
+        );
+
+
+        // د هر بریالي سمون Audit ثبت؛ د فورم شخصي معلومات نه نقل کېږي.
+        await writeAudit(
+            AUDIT_ACTIONS.UPDATE,
+            `Record ID: ${id}`
         );
 
 
