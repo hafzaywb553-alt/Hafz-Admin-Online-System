@@ -13,6 +13,7 @@ PAGES = [
     "settings.html",
     "workbench.html",
     "review.html",
+    "documents.html",
 ]
 
 def fail(message: str) -> None:
@@ -76,6 +77,12 @@ for test_marker in [
 if "workflow_tasks" not in workbench_js or "notifications" not in workbench_js:
     fail("Task and notification module is incomplete")
 
+documents_js = (ROOT / "documents.js").read_text(encoding="utf-8")
+if "uploadBytes(" not in documents_js or "getDownloadURL" not in documents_js:
+    fail("Firebase Storage document upload/download module is incomplete")
+if "MAX_BYTES" not in documents_js or "ALLOWED_TYPES" not in documents_js:
+    fail("Document upload size/type validation is missing")
+
 review_js = (ROOT / "review.js").read_text(encoding="utf-8")
 if "record_reviews" not in review_js or "record_review_events" not in review_js:
     fail("Record review center is missing review requests or decision history")
@@ -90,6 +97,7 @@ for marker in [
     "match /notifications/{notificationId}",
     "match /record_reviews/{reviewId}",
     "match /record_review_events/{eventId}",
+    "match /documents/{documentId}",
     'resource.data.assignedTo == request.auth.uid',
     'resource.data.targetUid == request.auth.uid',
 ]:
@@ -102,6 +110,8 @@ if 'id="workbenchMenuBtn"' not in dashboard:
     fail("Dashboard workbench navigation button is missing")
 if 'id="reviewMenuBtn"' not in dashboard:
     fail("Dashboard review navigation button is missing")
+if 'id="documentsMenuBtn"' not in dashboard:
+    fail("Dashboard documents navigation button is missing")
 if '"./workbench.html"' not in dashboard_js:
     fail("Dashboard workbench navigation route is missing")
 
@@ -110,6 +120,16 @@ if '"./workbench.html"' not in service_worker or '"./workbench.js"' not in servi
     fail("PWA app shell does not include the workbench")
 if '"./review.html"' not in service_worker or '"./review.js"' not in service_worker:
     fail("PWA app shell does not include the review center")
+if '"./documents.html"' not in service_worker or '"./documents.js"' not in service_worker:
+    fail("PWA app shell does not include the document center")
+
+storage_rules = (ROOT / "storage.rules").read_text(encoding="utf-8")
+for marker in ["match /documents/{uploaderUid}/{fileId}", "request.resource.size <= 20 * 1024 * 1024", "allow delete: if superAdmin()"]:
+    if marker not in storage_rules:
+        fail(f"Missing restrictive Storage rule: {marker}")
+storage_tests = ROOT / "tests" / "storage-rules.test.js"
+if not storage_tests.is_file():
+    fail("Storage emulator security tests are missing")
 
 settings = (ROOT / "settings.js").read_text(encoding="utf-8")
 if not re.search(r'\btheme\s*:\s*"dark"', settings):
