@@ -31,8 +31,8 @@ import androidx.core.content.ContextCompat
 
 class MainActivity : ComponentActivity() {
     companion object {
-        private const val APP_URL = "https://hafz-admin-online-system.web.app/"
-        private const val APP_HOST = "hafz-admin-online-system.web.app"
+        private val APP_URL = BuildConfig.WEB_APP_URL
+        private val APP_HOST = Uri.parse(APP_URL).host ?: "hafz-admin-online-system.web.app"
         private const val MAX_DOWNLOAD_BYTES = 20 * 1024 * 1024
     }
 

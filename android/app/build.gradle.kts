@@ -3,9 +3,18 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
+val configuredWebAppUrl = providers.gradleProperty("webAppUrl")
+    .orElse("https://hafz-admin-online-system.web.app/")
+    .get()
+    .let { value -> if (value.endsWith("/")) value else "$value/" }
+
 android {
     namespace = "com.hafz.admin.online"
     compileSdk = 35
+
+    buildFeatures {
+        buildConfig = true
+    }
 
     defaultConfig {
         applicationId = "com.hafz.admin.online"
@@ -13,6 +22,7 @@ android {
         targetSdk = 34
         versionCode = 1
         versionName = "1.0.0"
+        buildConfigField("String", "WEB_APP_URL", "\"$configuredWebAppUrl\"")
     }
 
     compileOptions {

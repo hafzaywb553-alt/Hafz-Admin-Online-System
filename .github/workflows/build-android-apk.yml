@@ -3,6 +3,7 @@ name: Build Hafz Admin Android APK
 on:
   push:
     branches:
+      - main
       - modern-dark-enterprise-foundation
     paths:
       - "android/**"
@@ -26,18 +27,29 @@ jobs:
           java-version: "17"
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+        with:
+          packages: "platform-tools"
 
       - name: Install Android platform and build tools
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Select application web endpoint
+        shell: bash
+        run: |
+          if [[ "${GITHUB_REF}" == "refs/heads/main" ]]; then
+            echo "WEB_APP_URL=https://hafz-admin-online-system.web.app/" >> "$GITHUB_ENV"
+          else
+            echo "WEB_APP_URL=https://deploy-preview-13--sage-lolly-b677c7.netlify.app/" >> "$GITHUB_ENV"
+          fi
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
 
-      - name: Build debug APK
-        run: gradle --no-daemon --stacktrace -p android :app:assembleDebug
+      - name: Build installable debug APK
+        run: gradle --no-daemon --stacktrace -p android -PwebAppUrl="$WEB_APP_URL" :app:assembleDebug
 
       - name: Verify APK and calculate checksum
         shell: bash

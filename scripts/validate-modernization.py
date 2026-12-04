@@ -127,7 +127,7 @@ if '"./documents.html"' not in service_worker or '"./documents.js"' not in servi
     fail("PWA app shell does not include the document center")
 
 storage_rules = (ROOT / "storage.rules").read_text(encoding="utf-8")
-for marker in ["match /documents/{uploaderUid}/{fileId}", "request.resource.size <= 20 * 1024 * 1024", "allow delete: if superAdmin()"]:
+for marker in ["match /documents/{uploaderUid}/{fileId}", "request.resource.size <= 20 * 1024 * 1024", "function canDeleteDocuments()", "allow delete: if canDeleteDocuments()"]:
     if marker not in storage_rules:
         fail(f"Missing restrictive Storage rule: {marker}")
 storage_tests = ROOT / "tests" / "storage-rules.test.js"

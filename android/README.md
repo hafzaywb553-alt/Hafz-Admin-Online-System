@@ -16,7 +16,7 @@ It does not clone the database or replace Firebase. Authentication, records, per
 - Only the official HTTPS app host is opened inside the WebView; external links are handed to Android.
 
 ## Build
-The repository workflow `.github/workflows/build-android-apk.yml` builds a debug-signed, installable APK and uploads it as a GitHub Actions artifact. A debug APK is for direct testing/sideloading and is not a Play Store release. A production signing key must be provisioned securely before publishing a signed release APK.
+The repository workflow `.github/workflows/build-android-apk.yml` builds a debug-signed, installable APK and uploads it as a GitHub Actions artifact. Builds on the feature branch point at the PR preview website; builds on `main` point at the production website. This makes it possible to test a candidate UI without publishing it to production. A debug APK is for direct testing/sideloading and is not a Play Store release. A production signing key must be provisioned securely before publishing a signed release APK.
 
 ## Verification limits
 A successful Android build proves compilation and APK packaging. It does not replace real-device checks of Firebase login, file picking, camera access, keyboard resize, downloads, and every app workflow.
