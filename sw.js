@@ -55,6 +55,10 @@ const APP_SHELL = [
 
     "./documents.js",
 
+    "./audit.html",
+
+    "./audit-viewer.js",
+
     "./settings.html",
 
     "./formic.html",

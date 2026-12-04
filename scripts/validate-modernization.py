@@ -14,6 +14,7 @@ PAGES = [
     "workbench.html",
     "review.html",
     "documents.html",
+    "audit.html",
 ]
 
 def fail(message: str) -> None:
@@ -115,6 +116,14 @@ if 'id="reviewMenuBtn"' not in dashboard:
     fail("Dashboard review navigation button is missing")
 if 'id="documentsMenuBtn"' not in dashboard:
     fail("Dashboard documents navigation button is missing")
+if 'id="auditMenuBtn"' not in dashboard or '"./audit.html"' not in dashboard_js:
+    fail("Dashboard audit-history navigation is missing")
+audit_html = (ROOT / "audit.html").read_text(encoding="utf-8")
+audit_js = (ROOT / "audit-viewer.js").read_text(encoding="utf-8")
+if 'data-required-permission="auditRead"' not in audit_html or 'src="./route-guard.js"' not in audit_html:
+    fail("Audit history route protection is missing")
+if 'collection(db, "audit")' not in audit_js or 'orderBy("time", "desc")' not in audit_js:
+    fail("Audit history must read the real audit collection ordered by time")
 if '"./workbench.html"' not in dashboard_js:
     fail("Dashboard workbench navigation route is missing")
 
@@ -125,6 +134,8 @@ if '"./review.html"' not in service_worker or '"./review.js"' not in service_wor
     fail("PWA app shell does not include the review center")
 if '"./documents.html"' not in service_worker or '"./documents.js"' not in service_worker:
     fail("PWA app shell does not include the document center")
+if '"./audit.html"' not in service_worker or '"./audit-viewer.js"' not in service_worker:
+    fail("PWA app shell does not include audit history")
 
 storage_rules = (ROOT / "storage.rules").read_text(encoding="utf-8")
 for marker in ["match /documents/{uploaderUid}/{fileId}", "request.resource.size <= 20 * 1024 * 1024", "function canDeleteDocuments()", "allow delete: if canDeleteDocuments()"]:

@@ -368,6 +368,7 @@ function applyDashboardTextSizes() {
         #registerMenuBtn,
         #searchMenuBtn,
         #reportsMenuBtn,
+        #auditMenuBtn,
         #adminMenuBtn,
         #settingsMenuBtn {
 
@@ -1055,6 +1056,7 @@ function applyDashboardTextSizes() {
             #registerMenuBtn,
             #searchMenuBtn,
             #reportsMenuBtn,
+            #auditMenuBtn,
             #adminMenuBtn,
             #settingsMenuBtn {
 
@@ -7110,6 +7112,11 @@ function initializeNavigation() {
         [
             "reviewMenuBtn",
             "./review.html"
+        ],
+
+        [
+            "auditMenuBtn",
+            "./audit.html"
         ],
 
         [
