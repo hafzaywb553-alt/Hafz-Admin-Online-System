@@ -1,47 +1,44 @@
 # Modern Dark Enterprise modernization
 
-## User-approved direction
-- Visual direction: Modern Dark Enterprise.
-- Scope: all planned modernization areas, delivered in phases.
-- AI reporting: included.
-- Compatibility constraint: preserve the existing application, Firebase project, accounts, records, and routes.
+## Approved direction
+- Visual design: Modern Dark Enterprise.
+- Deliver the full modernization in safe, reviewable phases.
+- Preserve the current application, Firebase project, accounts, records, routes, and existing schema semantics.
+- Do not expose AI provider secrets in browser code or send raw identity records to an AI provider by default.
 
-## Current project baseline
-The repository already includes dashboard, registration, search, formic, reports, admin, settings, Firebase authentication/Firestore, a PWA service worker, local Firestore cache, audit logging, language/direction settings, and CSV/JSON report export.
+## Implemented on this feature branch
 
-## Implementation rules
-1. Work on `modern-dark-enterprise-foundation`; do not make experimental edits on `main`.
-2. Do not rename or delete existing Firestore collections or change current record schemas without a reviewed migration plan.
-3. Keep Firestore rules default-deny. Every new collection requires least-privilege rules and tests.
-4. Keep AI behind a trusted server-side boundary. Do not expose model API keys in browser code or send raw sensitive records to an AI provider by default.
-5. Additive changes first; schema migrations must be reversible and tested against a copy.
-6. Deploy to a preview/test environment before any production deployment.
-7. Verify Android/mobile, RTL/LTR, keyboard focus, offline behavior, and legacy workflows before release.
+- [x] Dedicated branch and CI baseline. Production `main` remains unchanged.
+- [x] Modern Dark UI foundation on eight core pages, with a dark default for new/unconfigured settings while respecting stored preferences.
+- [x] Reports: category/province distribution bars and a localized 12-calendar-month registration trend using already-loaded records.
+- [x] Duplicate protection: transactional reservations for form and Tazkira numbers.
+- [x] Duplicate advisory: compare normalized first name, father name, and grandfather name; operator can cancel or deliberately continue.
+- [x] Task and personal in-app notification center. Task creation and notification are written in one batch; users are restricted to their own assigned tasks and notifications.
+- [x] Record review workflow: new and edited records create a pending review request in the same transaction as the record write; a prior pending request is marked superseded on resubmission.
+- [x] Review console: Super Admin can approve or reject; rejection requires a reason; decision metadata is written to the review request and current record in one transaction.
+- [x] Append-only review event history.
+- [x] Document center for PDF, Word, Excel, and common image types; 20 MB file limit, private Storage paths, Firestore metadata, admin-only read/upload and Super Admin deletion.
+- [x] Firestore and Storage rules are included, plus emulator test suites for task/notification/review permissions and document Storage permissions.
+- [x] Dashboard links and PWA app-shell caching for task/notification, review, and documents pages.
+- [x] Static project validation and JavaScript syntax checking.
 
-## Roadmap
-1. Repository baseline, branch, and validation workflow.
-2. Dark UI layer and responsive design system.
-3. Analytics dashboard with live Firestore-derived data and bounded reads.
-4. Form review/approval workflow and immutable decision history.
-5. Duplicate detection and data-quality review.
-6. Notification center and task inbox.
-7. Fine-grained permissions, session controls, and security monitoring.
-8. Document center with Storage rules and metadata.
-9. Backup/restore design, restore drills, and operational controls.
-10. Offline queue/sync with conflict handling and idempotency.
-11. AI reports using aggregated/authorized data and structured outputs.
-12. End-to-end tests, security review, preview deployment, and release.
+## Validation completed
 
-## Foundation status
-- [x] Create a dedicated branch from current `main`.
-- [x] Add the optional modern dark stylesheet to core application pages.
-- [x] Set dark as the default for new/unconfigured settings; existing saved preferences remain respected.
-- [x] Add static validation and JavaScript syntax checks.
-- [x] Run CI and inspect results for the foundation commit (successful GitHub Actions run).
-- [ ] Complete visual review on Android and desktop.
-- [x] Add category and province distribution charts using already-loaded records.
-- [x] Add a localized twelve-month registration trend chart using already-loaded `createdAt` values.
-- [ ] Implement the remaining functional modules in the order above.
+- GitHub Actions run `47268861722` completed successfully: static validation, Firestore + Storage emulator tests, and JavaScript syntax checks all passed.
+- A sequential test runner setting was then added to avoid shared emulator test suites racing each other. Its new CI run is being verified.
+- The latest deploy preview is served from the open draft PR; it is not a production deployment.
 
-## Important scope note
-This branch is the start of the implementation, not a declaration that all roadmap features are already complete. Production data and credentials are not modified by this foundation change.
+## Remaining work — not yet complete
+
+- [ ] Full fine-grained, per-account permission matrix across all existing routes, record operations, reports, exports, settings, and user administration. Current security still relies mainly on the existing Super Admin/Admin/User roles plus resource-specific restrictions.
+- [ ] Full-database backup and tested restore. Existing CSV/JSON report export is not a database backup. A trusted server-side Admin SDK backup service and secure restore drill are required.
+- [ ] Full offline write queue, retry policy, idempotency, and conflict resolution. Firestore persistent local cache is already enabled, but transaction-based registration still requires connectivity.
+- [ ] AI-generated reports. This requires a server-side AI endpoint and securely configured provider secret; no API key is placed in the client.
+- [ ] Real-device Android visual and functional review, including RTL, keyboard behavior, upload, navigation, and legacy workflows.
+- [ ] Production deployment of the reviewed Firestore/Storage Rules and app code, only after a controlled release and restore plan.
+
+## Important behavior and release notes
+
+- The review module records pending/approved/rejected decisions and audit history. It has not yet been wired as a global publication gate for every existing reader/search/report route; existing records and role visibility behavior remain compatible.
+- The document UI and rules are present on this branch, but file upload will not work in production until the matching Storage Rules are reviewed and deployed.
+- No production Firebase data, production rules, or hosting deployment has been changed. The PR remains a draft pending remaining work and real-device verification.
