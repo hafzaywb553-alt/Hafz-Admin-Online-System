@@ -8,6 +8,11 @@
 import { db, auth } from "./firebase.js";
 
 import {
+    writeAudit,
+    AUDIT_ACTIONS
+} from "./audit.js";
+
+import {
     collection,
     doc,
     getDoc,
@@ -3323,6 +3328,13 @@ async function registerPerson(
         );
 
 
+        // د عمومي امنیتي تاریخ لپاره؛ د تذکرې او شخصي معلوماتو نقل نه کېږي.
+        await writeAudit(
+            AUDIT_ACTIONS.REGISTER,
+            `Record ID: ${recordRef.id}`
+        );
+
+
         return {
 
             success:
@@ -3734,6 +3746,13 @@ async function updateRegistration(
                 }
 
             }
+        );
+
+
+        // د عمومي امنیتي تاریخ لپاره؛ یوازې د ریکارډ پېژند خوندي کېږي.
+        await writeAudit(
+            AUDIT_ACTIONS.UPDATE,
+            `Record ID: ${id}`
         );
 
 
