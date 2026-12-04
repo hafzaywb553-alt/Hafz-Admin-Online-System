@@ -7860,7 +7860,7 @@ async function handleReset() {
    Export
 ========================================================= */
 
-function exportSettings() {
+async function exportSettings() {
 
     try {
 
@@ -7884,45 +7884,32 @@ function exportSettings() {
             );
 
 
-        const url =
-            URL.createObjectURL(
-                blob
+        if (window.AndroidDownloadBridge?.saveFile) {
+            const dataUrl = await new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(String(reader.result || ""));
+                reader.onerror = () => reject(reader.error || new Error("File read failed"));
+                reader.readAsDataURL(blob);
+            });
+            const base64 = dataUrl.split(",")[1] || "";
+            if (!base64 || base64.length > 30000000) {
+                throw new Error("Settings export exceeds Android save limit");
+            }
+            window.AndroidDownloadBridge.saveFile(
+                base64,
+                "system-settings-backup.json",
+                "application/json"
             );
-
-
-        const link =
-            document.createElement(
-                "a"
-            );
-
-
-        link.href =
-            url;
-
-
-        link.download =
-            "system-settings-backup.json";
-
-
-        document.body.appendChild(
-            link
-        );
-
-
-        link.click();
-
-
-        link.remove();
-
-
-        setTimeout(
-            () => {
-                URL.revokeObjectURL(
-                    url
-                );
-            },
-            1000
-        );
+        } else {
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = "system-settings-backup.json";
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
 
 
         showMessage(
