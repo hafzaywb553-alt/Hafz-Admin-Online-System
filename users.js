@@ -501,7 +501,6 @@ function permissionDefault(role, key) {
     return memberDefaults.has(key) || (admin && adminDefaults.has(key));
 }
 let permissionTargetUid = "";
-let permissionTargetUid = "";
 
 function openPermissionsDialog(admin) {
     const dialog = document.getElementById("permissionsDialog");
