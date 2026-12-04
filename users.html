@@ -805,6 +805,28 @@
      JAVASCRIPT
 ====================================== -->
 
+<dialog id="permissionsDialog" style="width:min(92vw,680px);max-height:85vh;overflow:auto;border:1px solid var(--border-color);border-radius:16px;padding:20px;background:var(--surface-color);color:var(--text-color)">
+  <form id="permissionsForm">
+    <h2 style="margin-top:0">د کاروونکي تفصیلي صلاحیتونه</h2>
+    <p id="permissionsTargetLabel" style="color:var(--muted-color)"></p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
+      <label><input type="checkbox" name="recordsRead"> د ریکارډونو لیدل</label>
+      <label><input type="checkbox" name="recordsCreate"> د نویو ریکارډونو ثبتول</label>
+      <label><input type="checkbox" name="recordsUpdate"> د ریکارډونو سمول</label>
+      <label><input type="checkbox" name="tasksAssign"> دندې سپارل</label>
+      <label><input type="checkbox" name="documentsRead"> د اسنادو لیدل/ښکته کول</label>
+      <label><input type="checkbox" name="documentsUpload"> اسناد پورته کول</label>
+      <label><input type="checkbox" name="reviewsView"> د ارزونې غوښتنې لیدل</label>
+      <label><input type="checkbox" name="reviewsSubmit"> د ارزونې غوښتنې ثبتول</label>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-start;flex-wrap:wrap;margin-top:20px">
+      <button type="submit" class="btn-primary" id="savePermissionsBtn">صلاحیتونه خوندي کړه</button>
+      <button type="button" class="btn-warning" id="cancelPermissionsBtn">لغوه</button>
+    </div>
+    <p style="color:var(--muted-color);font-size:12px">دا تنظیمات د اړوندو Firestore امنیتي قواعدو له خوا هم تطبیقېږي؛ یوازې د تڼیو پټول نه دي.</p>
+  </form>
+</dialog>
+
 <script
     type="module"
     src="./users.js"
