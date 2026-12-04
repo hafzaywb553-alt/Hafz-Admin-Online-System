@@ -44,6 +44,22 @@ import {
 
 const RECORDS_COLLECTION = "records";
 
+let reportsSession = null;
+
+function canExportReports() {
+    const role = String(reportsSession?.profile?.role || "").toLowerCase();
+    if (role === "superadmin") return true;
+    const permissions = reportsSession?.profile?.permissions;
+    if (permissions && Object.prototype.hasOwnProperty.call(permissions, "reportsExport")) {
+        return permissions.reportsExport === true;
+    }
+    return role === "admin";
+}
+
+function showExportPermissionMessage() {
+    showMessage("ستاسې حساب د راپورونو د صادرولو اجازه نه لري.", "danger");
+}
+
 
 
 // ==========================================
@@ -5058,7 +5074,7 @@ function csvCell(value) {
 // Download
 // ==========================================
 
-function downloadFile(
+async function downloadFile(
     filename,
     content,
     type
@@ -5073,6 +5089,24 @@ function downloadFile(
                     ";charset=utf-8"
             }
         );
+
+    // Native Android container uses the system Save As dialog.
+    if (window.AndroidDownloadBridge?.saveFile) {
+        try {
+            const dataUrl = await new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(String(reader.result || ""));
+                reader.onerror = () => reject(reader.error || new Error("File read failed"));
+                reader.readAsDataURL(blob);
+            });
+            const base64 = dataUrl.split(",")[1] || "";
+            if (!base64 || base64.length > 30000000) throw new Error("Export exceeds Android save limit");
+            window.AndroidDownloadBridge.saveFile(base64, filename, blob.type);
+            return;
+        } catch (error) {
+            console.error("Android native report save failed; falling back to browser download:", error);
+        }
+    }
 
 
     const url =
@@ -5125,7 +5159,12 @@ function downloadFile(
 // Export CSV
 // ==========================================
 
-function exportCSV() {
+async function exportCSV() {
+
+    if (!canExportReports()) {
+        showExportPermissionMessage();
+        return;
+    }
 
     const headers = [
 
@@ -5167,7 +5206,7 @@ function exportCSV() {
             .join("\r\n");
 
 
-    downloadFile(
+    await downloadFile(
 
         `reports-${getDateKey(
             new Date()
@@ -5193,7 +5232,12 @@ function exportCSV() {
 // Export JSON
 // ==========================================
 
-function exportJSON() {
+async function exportJSON() {
+
+    if (!canExportReports()) {
+        showExportPermissionMessage();
+        return;
+    }
 
     const payload = {
 
@@ -5216,7 +5260,7 @@ function exportJSON() {
     };
 
 
-    downloadFile(
+    await downloadFile(
 
         `reports-${getDateKey(
             new Date()
@@ -5247,6 +5291,11 @@ function exportJSON() {
 // ==========================================
 
 async function copyReport() {
+
+    if (!canExportReports()) {
+        showExportPermissionMessage();
+        return;
+    }
 
     const rows =
         buildExportRows();
@@ -6377,6 +6426,12 @@ async function bootstrapReports() {
 
             }
 
+            reportsSession = session;
+            const exportAllowed = canExportReports();
+            ["exportCsvBtn", "exportJsonBtn", "copyReportBtn", "printReportBtn"].forEach(id => {
+                const control = $(id);
+                if (control) control.hidden = !exportAllowed;
+            });
 
             await loadReports();
 

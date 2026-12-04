@@ -44,6 +44,17 @@ function isAdmin() {
   return role === "admin" || role === "superadmin";
 }
 
+function hasPermission(key, fallback = false) {
+  if (safe(session?.profile?.role).toLowerCase() === "superadmin") return true;
+  const permissions = session?.profile?.permissions;
+  if (permissions && Object.prototype.hasOwnProperty.call(permissions, key)) return permissions[key] === true;
+  return fallback;
+}
+
+function canAssignTasks() { return isAdmin() && hasPermission("tasksAssign", true); }
+function canManageTasks() { return isAdmin() && hasPermission("tasksManage", true); }
+function canProgressOwnTasks() { return hasPermission("tasksProgress", true); }
+
 function renderTasks() {
   const root = $("taskList");
   root.replaceChildren();
@@ -100,7 +111,7 @@ function renderTasks() {
       card.append(record);
     }
 
-    const canUpdate = isAdmin() || task.assignedTo === session.user.uid;
+    const canUpdate = (canManageTasks() || (task.assignedTo === session.user.uid && canProgressOwnTasks()));
     if (canUpdate && task.status !== "completed") {
       const actions = document.createElement("div");
       actions.className = "wb-actions";
@@ -197,8 +208,8 @@ async function loadData() {
 
 async function createTask(event) {
   event.preventDefault();
-  if (!isAdmin()) {
-    showMessage("دندې یوازې Admin یا Super Admin سپارلی شي.", "error");
+  if (!canAssignTasks()) {
+    showMessage("ستاسې حساب د دندو د سپارلو اجازه نه لري.", "error");
     return;
   }
 
@@ -319,6 +330,6 @@ listenAuth(async (nextSession) => {
   $("currentUserBadge").textContent =
     (safe(session.profile?.name) || safe(session.user.email)) +
     " · " + (isAdmin() ? "مدیر" : "کاروونکی");
-  $("createTaskPanel").hidden = !isAdmin();
+  $("createTaskPanel").hidden = !canAssignTasks();
   await loadData();
 });

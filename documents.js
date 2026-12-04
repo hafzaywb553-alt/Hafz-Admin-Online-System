@@ -109,7 +109,21 @@ async function openDocument(item, download = false) {
     const objectUrl = URL.createObjectURL(new Blob([bytes], {
       type: item.contentType || "application/octet-stream"
     }));
-    if (download) {
+    if (download && window.AndroidDownloadBridge?.saveFile) {
+      const dataUrl = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ""));
+        reader.onerror = () => reject(reader.error || new Error("File read failed"));
+        reader.readAsDataURL(new Blob([bytes], {type: item.contentType || "application/octet-stream"}));
+      });
+      const base64 = dataUrl.split(",")[1] || "";
+      if (!base64 || base64.length > 30000000) throw new Error("File exceeds Android save limit");
+      window.AndroidDownloadBridge.saveFile(
+        base64,
+        safe(item.name) || "document",
+        item.contentType || "application/octet-stream"
+      );
+    } else if (download) {
       const anchor = document.createElement("a");
       anchor.href = objectUrl;
       anchor.download = safe(item.name) || "document";
