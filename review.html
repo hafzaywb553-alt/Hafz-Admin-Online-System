@@ -24,7 +24,7 @@
     @media(max-width:680px){.rv-wrap{padding:12px}.rv-grid{grid-template-columns:1fr}.rv-card{padding:12px}}
   </style>
 </head>
-<body>
+<body data-required-permission="reviewsView">
   <header class="main-header">
     <div class="header-brand"><div class="header-logo">✅</div><div class="header-title">د تایید او ارزونې مرکز</div></div>
     <div class="header-actions">
@@ -43,5 +43,6 @@
     <div id="reviewList"><article class="rv-card"><div class="rv-muted">معلومات لوډ کېږي...</div></article></div>
   </main>
   <script type="module" src="./review.js"></script>
+  <script type="module" src="./route-guard.js"></script>
 </body>
 </html>

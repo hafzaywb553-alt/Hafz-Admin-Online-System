@@ -31,7 +31,7 @@
     @media(max-width:820px){.wb-grid{grid-template-columns:1fr}.wb-wrap{padding:12px}.wb-card{padding:14px}}
   </style>
 </head>
-<body>
+<body data-required-permission="tasksView">
   <header class="main-header">
     <div class="header-brand">
       <div class="header-logo">🗂️</div>
@@ -97,5 +97,6 @@
     </section>
   </main>
   <script type="module" src="./workbench.js"></script>
+  <script type="module" src="./route-guard.js"></script>
 </body>
 </html>
