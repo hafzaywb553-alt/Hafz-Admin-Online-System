@@ -21,10 +21,12 @@ service firebase.storage {
 
     match /documents/{uploaderUid}/{fileId} {
       // Internal documents are available only to active administrative accounts.
-      allow read: if activeAdmin();
+      allow read: if activeAdmin()
+        && profile().get("permissions", {}).get("documentsRead", true) == true;
 
       // Each admin can upload only into their own UID directory.
       allow create: if activeAdmin()
+        && profile().get("permissions", {}).get("documentsUpload", true) == true
         && request.auth.uid == uploaderUid
         && request.resource.size > 0
         && request.resource.size <= 20 * 1024 * 1024
