@@ -7103,6 +7103,11 @@ function initializeNavigation() {
         ],
 
         [
+            "reviewMenuBtn",
+            "./review.html"
+        ],
+
+        [
             "adminMenuBtn",
             "./admin.html"
         ],
