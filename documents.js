@@ -5,7 +5,7 @@ import {
   setDoc, deleteDoc, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
 import {
-  ref, uploadBytes, getDownloadURL, deleteObject
+  ref, uploadBytes, getBytes, deleteObject
 } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-storage.js";
 
 const $ = (id) => document.getElementById(id);
@@ -69,20 +69,17 @@ function render() {
     details.append(name, meta);
     const actions = document.createElement("div");
     actions.className = "dc-actions";
+    const open = document.createElement("button");
+    open.type = "button";
+    open.className = "btn btn-secondary";
+    open.textContent = "سند وګوره";
+    open.addEventListener("click", () => openDocument(item, false));
     const download = document.createElement("button");
     download.type = "button";
     download.className = "btn btn-secondary";
-    download.textContent = "کتل / ښکته کول";
-    download.addEventListener("click", async () => {
-      try {
-        const url = await getDownloadURL(ref(storage, item.storagePath));
-        window.open(url, "_blank", "noopener,noreferrer");
-      } catch (error) {
-        console.error("Document download error:", error);
-        showMessage("سند نه خلاصیږي؛ د Storage Rules او فایل شتون وګورئ.", "error");
-      }
-    });
-    actions.append(download);
+    download.textContent = "ښکته کول";
+    download.addEventListener("click", () => openDocument(item, true));
+    actions.append(open, download);
     if (isSuperAdmin()) {
       const remove = document.createElement("button");
       remove.type = "button";
@@ -95,6 +92,40 @@ function render() {
     root.append(card);
   }
 }
+async function openDocument(item, download = false) {
+  try {
+    // getBytes is authorized by Storage Rules on every request.
+    // Do not mint a long-lived Firebase download token URL for private records.
+    const bytes = await getBytes(ref(storage, item.storagePath), MAX_BYTES);
+    const objectUrl = URL.createObjectURL(new Blob([bytes], {
+      type: item.contentType || "application/octet-stream"
+    }));
+    if (download) {
+      const anchor = document.createElement("a");
+      anchor.href = objectUrl;
+      anchor.download = safe(item.name) || "document";
+      document.body.append(anchor);
+      anchor.click();
+      anchor.remove();
+    } else {
+      const opened = window.open(objectUrl, "_blank", "noopener,noreferrer");
+      if (!opened) {
+        const anchor = document.createElement("a");
+        anchor.href = objectUrl;
+        anchor.target = "_blank";
+        anchor.rel = "noopener noreferrer";
+        anchor.textContent = "د سند د پرانیستلو لینک";
+        showMessage("پاپ‌اپ بند دی؛ د سند د پرانیستلو لینک وکاروئ.", "error");
+        $("dcMessage").append(" ", anchor);
+      }
+    }
+    window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60000);
+  } catch (error) {
+    console.error("Document read error:", error);
+    showMessage("سند نه خلاصیږي؛ د Storage Rules، صلاحیت او فایل شتون وګورئ.", "error");
+  }
+}
+
 async function loadDocuments() {
   if (!isAdmin()) return;
   try {
