@@ -41,7 +41,7 @@ jobs:
         run: npm install
 
       - name: Test Firestore task and notification rules
-        run: npx firebase emulators:exec --only firestore --project demo-hafz-admin-online-system "npm run test:rules"
+        run: npx firebase emulators:exec --only firestore,storage --project demo-hafz-admin-online-system "npm run test:rules"
 
       - name: Check JavaScript syntax
         shell: bash
