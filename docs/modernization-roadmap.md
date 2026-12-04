@@ -25,9 +25,9 @@
 
 ## Validation completed
 
-- GitHub Actions run `47269570153` completed successfully on the latest code: static validation, Firestore + Storage emulator tests, and JavaScript syntax checks all passed.
+- GitHub Actions run `47269751752` (run #105) completed successfully on commit `8850ee25f8e0bbff23eb22d0f1eaad57c14b6ab2`: static validation, Firestore + Storage emulator tests, and JavaScript syntax checks all passed.
 - Rule-test suites run sequentially to avoid shared emulator test suites racing each other.
-- Netlify deploy preview for commit `0ba96763211e5e14aada86ab9831694f259aa897` is ready; it is not a production deployment.
+- The PR preview URL is `https://deploy-preview-13--sage-lolly-b677c7.netlify.app`; preview status must be checked again for each new commit. It is not a production deployment.
 
 ## Remaining work — not yet complete
 
