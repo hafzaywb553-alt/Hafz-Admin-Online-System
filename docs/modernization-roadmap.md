@@ -18,7 +18,8 @@
 - [x] Review console: Super Admin can approve or reject; rejection requires a reason; decision metadata is written to the review request and current record in one transaction.
 - [x] Append-only review event history.
 - [x] Document center for PDF, Word, Excel, and common image types; 20 MB file limit, private Storage paths, Firestore metadata, admin-only read/upload and Super Admin deletion.
-- [x] Firestore and Storage rules are included, plus emulator test suites for task/notification/review permissions and document Storage permissions.
+- [x] Firestore and Storage rules are included, plus emulator test suites for task/notification/review permissions, document Storage permissions, and per-account permission enforcement.
+- [x] Super Admin can configure per-account grants for record read/create/update, task assignment, document read/upload, and review view/submission. The same grants are enforced server-side by Firestore/Storage Rules.
 - [x] Dashboard links and PWA app-shell caching for task/notification, review, and documents pages.
 - [x] Static project validation and JavaScript syntax checking.
 
