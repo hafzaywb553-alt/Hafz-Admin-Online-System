@@ -907,6 +907,54 @@ service cloud.firestore {
 
 
         // =========================================================
+        // DOCUMENT METADATA
+        // =========================================================
+
+        match /documents/{documentId} {
+            allow get, list: if isAdmin();
+
+            allow create:
+                if isAdmin()
+                && request.resource.data.keys().hasAll([
+                    "name", "contentType", "size", "category", "description",
+                    "recordId", "storagePath", "uploadedBy", "uploadedByName", "createdAt"
+                ])
+                && request.resource.data.keys().hasOnly([
+                    "name", "contentType", "size", "category", "description",
+                    "recordId", "storagePath", "uploadedBy", "uploadedByName", "createdAt"
+                ])
+                && request.resource.data.name is string
+                && request.resource.data.name.size() > 0
+                && request.resource.data.name.size() <= 180
+                && request.resource.data.contentType in [
+                    "application/pdf",
+                    "application/msword",
+                    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                    "application/vnd.ms-excel",
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    "image/png",
+                    "image/jpeg",
+                    "image/webp"
+                ]
+                && request.resource.data.size is int
+                && request.resource.data.size > 0
+                && request.resource.data.size <= 20 * 1024 * 1024
+                && request.resource.data.category is string
+                && request.resource.data.description is string
+                && request.resource.data.description.size() <= 500
+                && request.resource.data.recordId is string
+                && request.resource.data.recordId.size() <= 128
+                && request.resource.data.storagePath
+                    == "documents/" + request.auth.uid + "/" + documentId
+                && request.resource.data.uploadedBy == request.auth.uid
+                && request.resource.data.uploadedByName is string
+                && request.resource.data.createdAt is timestamp;
+
+            allow update, delete: if isSuperAdmin();
+        }
+
+
+        // =========================================================
         // RECORD REVIEW / APPROVAL
         // =========================================================
 
