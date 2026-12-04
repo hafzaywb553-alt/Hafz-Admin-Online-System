@@ -33,6 +33,10 @@ before(async () => {
       }),
       setDoc(doc(db, "admins", "user-a"), {
         uid: "user-a", email: "user-a@example.test", role: "user", active: true
+      }),
+      setDoc(doc(db, "admins", "admin-limited"), {
+        uid: "admin-limited", email: "limited@example.test", role: "admin", active: true,
+        permissions: { documentsRead: false, documentsUpload: false }
       })
     ]);
   });
@@ -84,4 +88,17 @@ test("Normal member cannot read or upload documents; Super Admin can delete", as
     email: "super@example.test"
   }).storage();
   await assertSucceeds(deleteObject(ref(superStorage, "documents/admin-1/sample.pdf")));
+});
+
+
+test("Per-account document grants deny Storage reads and writes", async () => {
+  const storage = testEnv.authenticatedContext("admin-limited", {
+    email: "limited@example.test"
+  }).storage();
+  await assertFails(uploadBytes(
+    ref(storage, "documents/admin-limited/blocked.pdf"),
+    new Uint8Array([1, 2, 3]),
+    { contentType: "application/pdf" }
+  ));
+  await assertFails(getBytes(ref(storage, "documents/admin-1/sample.pdf")));
 });
