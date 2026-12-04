@@ -25,9 +25,9 @@
 
 ## Validation completed
 
-- GitHub Actions run `47268861722` completed successfully: static validation, Firestore + Storage emulator tests, and JavaScript syntax checks all passed.
-- A sequential test runner setting was then added to avoid shared emulator test suites racing each other. Its new CI run is being verified.
-- The latest deploy preview is served from the open draft PR; it is not a production deployment.
+- GitHub Actions run `47269570153` completed successfully on the latest code: static validation, Firestore + Storage emulator tests, and JavaScript syntax checks all passed.
+- Rule-test suites run sequentially to avoid shared emulator test suites racing each other.
+- Netlify deploy preview for commit `0ba96763211e5e14aada86ab9831694f259aa897` is ready; it is not a production deployment.
 
 ## Remaining work — not yet complete
 
