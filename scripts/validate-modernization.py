@@ -78,7 +78,10 @@ if "workflow_tasks" not in workbench_js or "notifications" not in workbench_js:
     fail("Task and notification module is incomplete")
 
 documents_js = (ROOT / "documents.js").read_text(encoding="utf-8")
-if "uploadBytes(" not in documents_js or "getDownloadURL" not in documents_js:
+if "uploadBytes(" not in documents_js or "getBytes(" not in documents_js:
+    fail("Documents must use authenticated upload and download calls")
+if "getDownloadURL" in documents_js:
+    fail("Private document reader must not mint long-lived download token URLs")
     fail("Firebase Storage document upload/download module is incomplete")
 if "MAX_BYTES" not in documents_js or "ALLOWED_TYPES" not in documents_js:
     fail("Document upload size/type validation is missing")
