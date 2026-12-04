@@ -5,8 +5,15 @@
 // ==========================================
 
 import {
-    auth
+    auth,
+    db
 } from "./firebase.js";
+
+import {
+    doc,
+    updateDoc,
+    serverTimestamp
+} from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
 
 import {
     onAuthStateChanged
@@ -456,6 +463,77 @@ function getFilteredAdmins() {
 }
 
 
+const PERMISSION_LABELS = {
+    recordsRead: "د ریکارډونو لیدل",
+    recordsCreate: "د نویو ریکارډونو ثبتول",
+    recordsUpdate: "د ریکارډونو سمول",
+    tasksAssign: "دندې سپارل",
+    documentsRead: "د اسنادو لیدل",
+    documentsUpload: "اسناد پورته کول",
+    reviewsView: "د ارزونې غوښتنې لیدل",
+    reviewsSubmit: "د ارزونې غوښتنې ثبتول"
+};
+let permissionTargetUid = "";
+
+function openPermissionsDialog(admin) {
+    const dialog = document.getElementById("permissionsDialog");
+    if (!dialog || admin.role === "superadmin") return;
+
+    permissionTargetUid = cleanText(admin.id || admin.uid);
+    document.getElementById("permissionsTargetLabel").textContent =
+        (cleanText(admin.name) || cleanText(admin.email) || permissionTargetUid) +
+        " · " + permissionTargetUid;
+
+    const existing = admin.permissions && typeof admin.permissions === "object"
+        ? admin.permissions
+        : {};
+    for (const key of Object.keys(PERMISSION_LABELS)) {
+        const input = document.querySelector(
+            '#permissionsForm input[name="' + key + '"]'
+        );
+        const fallback = key === "recordsRead" || admin.role === "admin";
+        input.checked = Object.prototype.hasOwnProperty.call(existing, key)
+            ? existing[key] === true
+            : fallback;
+    }
+    dialog.showModal();
+}
+
+async function saveAccountPermissions(event) {
+    event.preventDefault();
+    if (!permissionTargetUid || currentAdmin?.role !== ADMIN_ROLES.SUPERADMIN) return;
+
+    const button = document.getElementById("savePermissionsBtn");
+    button.disabled = true;
+    try {
+        const permissions = {};
+        for (const key of Object.keys(PERMISSION_LABELS)) {
+            permissions[key] = document.querySelector(
+                '#permissionsForm input[name="' + key + '"]'
+            ).checked === true;
+        }
+        await updateDoc(
+            doc(db, "admins", permissionTargetUid),
+            {
+                permissions,
+                updatedAt: serverTimestamp()
+            }
+        );
+        const target = allAdmins.find(item =>
+            cleanText(item.id || item.uid) === permissionTargetUid
+        );
+        if (target) target.permissions = permissions;
+        document.getElementById("permissionsDialog").close();
+        showMessage("تفصیلي صلاحیتونه خوندي شول.", "success");
+        renderUsers();
+    } catch (error) {
+        console.error("Permission save error:", error);
+        showMessage("صلاحیتونه خوندي نه شول؛ د Super Admin حساب او انټرنېټ اتصال وګورئ.", "error");
+    } finally {
+        button.disabled = false;
+    }
+}
+
 // ==========================================
 // Render Users
 // ==========================================
@@ -576,6 +654,16 @@ function renderUsers() {
 
                     <div class="row-actions">
 
+                        ${role !== "superadmin" ? `
+                        <button
+                            type="button"
+                            class="btn-warning"
+                            data-action="permissions"
+                            data-uid="${escapeHtml(uid)}"
+                        >
+                            🔐 صلاحیتونه
+                        </button>
+                        ` : ""}
                         <button
                             type="button"
                             class="btn-primary"
@@ -1292,6 +1380,14 @@ usersTableBody.addEventListener(
             );
 
 
+        if (action === "permissions") {
+            const target = allAdmins.find(item =>
+                cleanText(item.id || item.uid) === uid
+            );
+            if (target) openPermissionsDialog(target);
+            return;
+        }
+
         if (action === "edit") {
 
             const admin =
@@ -1337,6 +1433,15 @@ usersTableBody.addEventListener(
     }
 );
 
+
+document.getElementById("permissionsForm")?.addEventListener(
+    "submit",
+    saveAccountPermissions
+);
+document.getElementById("cancelPermissionsBtn")?.addEventListener(
+    "click",
+    () => document.getElementById("permissionsDialog")?.close()
+);
 
 // ==========================================
 // Search
