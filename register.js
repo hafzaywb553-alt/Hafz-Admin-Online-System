@@ -3153,11 +3153,20 @@ async function registerPerson(
                 )
             );
 
+        const reviewRef = doc(collection(db, "record_reviews"));
+        const reviewEventRef = doc(collection(db, "record_review_events"));
 
         const firestoreData =
             buildFirestoreData(
                 data
             );
+
+        firestoreData.reviewStatus = "pending";
+        firestoreData.reviewRequestId = reviewRef.id;
+        firestoreData.reviewedBy = null;
+        firestoreData.reviewedByName = "";
+        firestoreData.reviewedAt = null;
+        firestoreData.reviewNote = "";
 
 
         firestoreData.createdAt =
@@ -3238,6 +3247,24 @@ async function registerPerson(
                     recordRef,
                     firestoreData
                 );
+
+                tx.set(reviewRef, {
+                    recordId: recordRef.id,
+                    submittedBy: currentAdmin.uid,
+                    submittedByName: currentAdmin.name,
+                    status: "pending",
+                    submittedAt: serverTimestamp()
+                });
+
+                tx.set(reviewEventRef, {
+                    reviewId: reviewRef.id,
+                    recordId: recordRef.id,
+                    action: "submitted",
+                    actorUid: currentAdmin.uid,
+                    actorName: currentAdmin.name,
+                    note: "",
+                    createdAt: serverTimestamp()
+                });
 
 
                 for (
@@ -3372,6 +3399,8 @@ async function updateRegistration(
                 id
             );
 
+        const reviewRef = doc(collection(db, "record_reviews"));
+        const reviewEventRef = doc(collection(db, "record_review_events"));
 
         await runTransaction(
             db,
@@ -3398,6 +3427,12 @@ async function updateRegistration(
                     snapshot.data() ||
                     {};
 
+                let previousReviewRef = null;
+                let previousReviewSnapshot = null;
+                if (existing.reviewRequestId) {
+                    previousReviewRef = doc(db, "record_reviews", existing.reviewRequestId);
+                    previousReviewSnapshot = await tx.get(previousReviewRef);
+                }
 
                 /*
                  * Locked Record
@@ -3601,11 +3636,45 @@ async function updateRegistration(
                 firestoreData.updatedByEmail =
                     currentAdmin.email;
 
+                firestoreData.reviewStatus = "pending";
+                firestoreData.reviewRequestId = reviewRef.id;
+                firestoreData.reviewedBy = null;
+                firestoreData.reviewedByName = "";
+                firestoreData.reviewedAt = null;
+                firestoreData.reviewNote = "";
+
+                if (
+                    previousReviewSnapshot?.exists() &&
+                    previousReviewSnapshot.data()?.status === "pending"
+                ) {
+                    tx.update(previousReviewRef, {
+                        status: "superseded",
+                        supersededAt: serverTimestamp()
+                    });
+                }
 
                 tx.update(
                     recordRef,
                     firestoreData
                 );
+
+                tx.set(reviewRef, {
+                    recordId: id,
+                    submittedBy: currentAdmin.uid,
+                    submittedByName: currentAdmin.name,
+                    status: "pending",
+                    submittedAt: serverTimestamp()
+                });
+
+                tx.set(reviewEventRef, {
+                    reviewId: reviewRef.id,
+                    recordId: id,
+                    action: "submitted",
+                    actorUid: currentAdmin.uid,
+                    actorName: currentAdmin.name,
+                    note: "Record updated and resubmitted for review",
+                    createdAt: serverTimestamp()
+                });
 
 
                 for (
