@@ -23,14 +23,16 @@
 - [x] Protected routes for records, reports, settings, workbench, review, documents, and user administration.
 - [x] Audit history reader with filtering, limited to the latest 100 real audit entries and protected by auditRead.
 - [x] Native Android WebView wrapper (Android 6+) with the existing Firebase backend, file picker, Android runtime camera/microphone prompts, keyboard resize and native Save As handoff.
-- [x] Dashboard links and PWA app-shell caching for task/notification, review, and documents pages.
+- [x] Dashboard links and PWA app-shell caching for task/notification, review, documents, and audit history pages.
 - [x] Static project validation and JavaScript syntax checking.
 
 ## Validation completed
 
-- GitHub Actions run `47269751752` (run #105) completed successfully on commit `8850ee25f8e0bbff23eb22d0f1eaad57c14b6ab2`: static validation, Firestore + Storage emulator tests, and JavaScript syntax checks all passed.
+- GitHub Actions run `47275375306` (run #128) completed successfully on commit `fee090d1f45c2e450c23fa3d3582f232e74043e2`: static validation, Firestore + Storage emulator tests, and JavaScript syntax checks all passed.
+- Android build run `47274992507` (run #3) completed successfully on commit `79b43448ccc19dcb414afd7dfda4544d1a9c2ed0`; the installable debug APK passed `apksigner` verification and APK ZIP integrity checking. Artifact `15812233701` was downloaded and its SHA-256 verified as `dc031d2c86430c2800edff9eb335753cc759e865eb1de442f76c0674a2343d79`.
+- Android package version: `1.0.1`, minimum Android API 23 (Android 6.0), APK size 2,476,846 bytes. It is a debug-signed test build, not a Play Store release.
 - Rule-test suites run sequentially to avoid shared emulator test suites racing each other.
-- The PR preview URL is `https://deploy-preview-13--sage-lolly-b677c7.netlify.app`; preview status must be checked again for each new commit. It is not a production deployment.
+- The Android test package is configured to open the PR preview URL `https://deploy-preview-13--sage-lolly-b677c7.netlify.app/`; it is not a production deployment. The preview build itself is separate from Firebase production rules.
 
 ## Remaining work — not yet complete
 
