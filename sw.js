@@ -51,6 +51,10 @@ const APP_SHELL = [
 
     "./review.js",
 
+    "./documents.html",
+
+    "./documents.js",
+
     "./settings.html",
 
     "./formic.html",
