@@ -47,6 +47,22 @@ before(async () => {
       setDoc(doc(db, "admins", "user-b"), {
         uid: "user-b", email: "user-b@example.test", role: "user", active: true
       }),
+      setDoc(doc(db, "admins", "admin-limited"), {
+        uid: "admin-limited",
+        email: "limited@example.test",
+        role: "admin",
+        active: true,
+        permissions: {
+          recordsRead: false,
+          recordsCreate: false,
+          recordsUpdate: false,
+          tasksAssign: false,
+          documentsRead: false,
+          documentsUpload: false,
+          reviewsView: false,
+          reviewsSubmit: false
+        }
+      }),
       setDoc(doc(db, "records", "record-a"), {
         formNumber: "1001",
         firstName: "Test",
@@ -268,4 +284,33 @@ test("A regular member cannot read or create review requests", async () => {
     status: "pending",
     submittedAt: Timestamp.now()
   }));
+});
+
+
+test("Super Admin per-account grants restrict record access and writes", async () => {
+  const db = testEnv.authenticatedContext("admin-limited", {
+    email: "limited@example.test"
+  }).firestore();
+
+  await assertFails(getDoc(doc(db, "records", "record-a")));
+  await assertFails(setDoc(doc(db, "records", "record-limited"), {
+    createdBy: "admin-limited",
+    formNumber: "2002",
+    editable: true
+  }));
+  await assertFails(setDoc(doc(db, "workflow_tasks", "task-limited"), {
+    title: "Restricted assignment",
+    description: "",
+    recordId: "",
+    assignedTo: "user-a",
+    createdBy: "admin-limited",
+    createdByName: "Limited",
+    status: "pending",
+    createdAt: Timestamp.now(),
+    updatedAt: Timestamp.now()
+  }));
+  await assertFails(getDocs(query(
+    collection(db, "record_reviews"),
+    where("status", "==", "pending")
+  )));
 });
