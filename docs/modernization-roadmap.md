@@ -22,6 +22,7 @@
 - [x] Expanded per-account permission editor and server-side grants for records, reports, settings, form field configuration, presence, tasks, notifications, documents, reviews, audit history, comments, daily content, and user administration.
 - [x] Protected routes for records, reports, settings, workbench, review, documents, and user administration.
 - [x] Audit history reader with filtering, limited to the latest 100 real audit entries and protected by auditRead.
+- [x] Successful new record registrations and edits also write immutable Audit entries containing the record ID only; no Tazkira number or personal details are copied into the log.
 - [x] Native Android WebView wrapper (Android 6+) with the existing Firebase backend, file picker, Android runtime camera/microphone prompts, keyboard resize and native Save As handoff.
 - [x] Dashboard links and PWA app-shell caching for task/notification, review, documents, and audit history pages.
 - [x] Static project validation and JavaScript syntax checking.
