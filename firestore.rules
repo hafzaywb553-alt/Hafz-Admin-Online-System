@@ -984,7 +984,9 @@ service cloud.firestore {
                 && request.resource.data.uploadedByName is string
                 && request.resource.data.createdAt is timestamp;
 
-            allow update, delete: if isSuperAdmin() || (isAdmin() && hasPermission("documentsDelete", false));
+            allow update: if isSuperAdmin();
+
+            allow delete: if isSuperAdmin() || (isAdmin() && hasPermission("documentsDelete", false));
         }
 
 

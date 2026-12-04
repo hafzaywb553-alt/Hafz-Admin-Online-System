@@ -5231,6 +5231,14 @@ const el = {
    State
 ========================================================= */
 
+let settingsSession = null;
+
+function canManageSettings() {
+    const role = String(settingsSession?.profile?.role || "").toLowerCase();
+    if (role === "superadmin") return true;
+    return settingsSession?.profile?.permissions?.settingsManage === true;
+}
+
 let dirty = false;
 
 let busy = false;
@@ -7548,6 +7556,10 @@ async function handleSave(
 
     event.preventDefault();
 
+    if (!canManageSettings()) {
+        showMessage("ستاسې حساب د عمومي تنظیماتو د بدلولو اجازه نه لري.", "danger");
+        return;
+    }
 
     if (
         busy
@@ -7732,6 +7744,11 @@ async function handleSave(
 ========================================================= */
 
 async function handleReset() {
+
+    if (!canManageSettings()) {
+        showMessage("ستاسې حساب د عمومي تنظیماتو د بدلولو اجازه نه لري.", "danger");
+        return;
+    }
 
     if (
         busy
@@ -8422,6 +8439,17 @@ listenAuth(
             return;
         }
 
+
+        settingsSession = session;
+        const manageAllowed = canManageSettings();
+        el.saveBtn.disabled = !manageAllowed;
+        el.resetBtn.disabled = !manageAllowed;
+        el.importBtn.disabled = !manageAllowed;
+        el.fileInput.disabled = !manageAllowed;
+
+        if (!manageAllowed) {
+            showMessage("تاسې تنظیمات لیدلی شئ؛ د بدلولو لپاره د Super Admin له خوا settingsManage اجازه درکړل شي.", "warning");
+        }
 
         await initializePage();
     }
