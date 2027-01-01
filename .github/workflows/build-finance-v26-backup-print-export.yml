@@ -196,17 +196,17 @@ jobs:
           fi
           mkdir -p dist-apk
           cp "$apk" dist-apk/Finance-App-V29-Bank-Security-Help-Profile.apk
-          (cd dist-apk && sha256sum Finance-App-V28-Afghanistan-Bank-Contacts.apk > Finance-App-V29-Bank-Security-Help-Profile.apk.sha256)
-          unzip -tq dist-apk/Finance-App-V28-Afghanistan-Bank-Contacts.apk
-          ls -lh dist-apk/Finance-App-V28-Afghanistan-Bank-Contacts.apk dist-apk/Finance-App-V28-Afghanistan-Bank-Contacts.apk.sha256
+          (cd dist-apk && sha256sum Finance-App-V29-Bank-Security-Help-Profile.apk > Finance-App-V29-Bank-Security-Help-Profile.apk.sha256)
+          unzip -tq dist-apk/Finance-App-V29-Bank-Security-Help-Profile.apk
+          ls -lh dist-apk/Finance-App-V29-Bank-Security-Help-Profile.apk dist-apk/Finance-App-V29-Bank-Security-Help-Profile.apk.sha256
 
       - name: Upload installable APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: Finance-App-V29-Bank-Security-Help-Profile
           path: |
-            dist-apk/Finance-App-V28-Afghanistan-Bank-Contacts.apk
-            dist-apk/Finance-App-V28-Afghanistan-Bank-Contacts.apk.sha256
+            dist-apk/Finance-App-V29-Bank-Security-Help-Profile.apk
+            dist-apk/Finance-App-V29-Bank-Security-Help-Profile.apk.sha256
           if-no-files-found: error
           retention-days: 90
 
@@ -226,28 +226,28 @@ jobs:
             Android minimum: 6.0 (API 23). Universal APK: no ABI-specific native libraries.
             V29 adds the bank security warning to the original Settings Help modal and displays the user-provided profile photo below the print/files toolbar.
             Package: com.hafz.offlinefinance.v29; Version: 2.9 (29).
-            Compatibility note: V29 uses a new package ID because the previous debug signing key is not persistent. V27 remains installed separately; its saved local data is not automatically imported. Back up data before uninstalling V27.
+            Compatibility note: V29 uses a new package ID because the previous debug signing key is not persistent. V28 remains installed separately; its saved local data is not automatically imported. Back up data before uninstalling V28.
             Signing: debug-signed. A persistent private release signing key is needed for future in-place updates.
           files: |
-            dist-apk/Finance-App-V28-Afghanistan-Bank-Contacts.apk
-            dist-apk/Finance-App-V28-Afghanistan-Bank-Contacts.apk.sha256
+            dist-apk/Finance-App-V29-Bank-Security-Help-Profile.apk
+            dist-apk/Finance-App-V29-Bank-Security-Help-Profile.apk.sha256
           make_latest: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Publish V28 as the current root APK and retire older root copies
+      - name: Publish V29 as the current root APK and retire older root copies
         if: github.ref == 'refs/heads/main'
         shell: bash
         run: |
           set -euo pipefail
-          install -m 644 dist-apk/Finance-App-V28-Afghanistan-Bank-Contacts.apk Finance-App-V28-Afghanistan-Bank-Contacts.apk
+          install -m 644 dist-apk/Finance-App-V29-Bank-Security-Help-Profile.apk Finance-App-V29-Bank-Security-Help-Profile.apk
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git rm -f --ignore-unmatch Finance-App-V25-Keyboard-Focus-Fix.apk Finance-App-V26-Backup-Print-Export.apk Finance-App-V27-A4-RTL-Screen-Export.apk Finance-App-V28-Afghanistan-Bank-Contacts.apk
+          git rm -f --ignore-unmatch Finance-App-V25-Keyboard-Focus-Fix.apk Finance-App-V26-Backup-Print-Export.apk Finance-App-V27-A4-RTL-Screen-Export.apk Finance-App-V29-Bank-Security-Help-Profile.apk
           git add Finance-App-V29-Bank-Security-Help-Profile.apk
           if git diff --cached --quiet; then
-            echo "Finance V28 root APK is already up to date."
+            echo "Finance V29 root APK is already up to date."
           else
-            git commit -m "Publish Finance V28 Afghanistan bank contact center APK"
+            git commit -m "Publish Finance V29 bank security Help and profile APK"
             git push origin HEAD:main
           fi
