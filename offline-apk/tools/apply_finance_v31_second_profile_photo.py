@@ -127,13 +127,23 @@ save=r'''    /** Saves the second supplied profile photo through Android's syste
 
 '''
 java=once(java,"    private void shareTextNative(String text) {",save+"    private void shareTextNative(String text) {","V31 save methods")
-java, activity_count = re.subn(
-    r"        super\.onActivityResult\(requestCode, resultCode, data\);\s*if \(requestCode == DEVICE_CREDENTIAL_REQUEST\) \{",
-    "        super.onActivityResult(requestCode, resultCode, data);\n        if (requestCode == EXTRA_PROFILE_PHOTO_SAVE_REQUEST) {\n            if (resultCode == RESULT_OK && data != null && data.getData() != null) writeExtraProfilePhoto(data.getData());\n            return;\n        }\n        if (requestCode == DEVICE_CREDENTIAL_REQUEST) {",
-    java, count=1
-)
-if activity_count != 1:
-    raise SystemExit("V31 activity result: expected 1 flexible match, found " + str(activity_count))
+activity_method = "protected void onActivityResult("
+if java.count(activity_method) != 1:
+    raise SystemExit("V31 activity result: expected exactly one method.")
+method_start = java.find(activity_method)
+method_body = java.find("{", method_start)
+if method_body < 0:
+    raise SystemExit("V31 activity result: opening brace not found.")
+activity_branch = """
+        if (requestCode == EXTRA_PROFILE_PHOTO_SAVE_REQUEST) {
+            if (resultCode == RESULT_OK && data != null && data.getData() != null) {
+                writeExtraProfilePhoto(data.getData());
+            }
+            return;
+        }
+"""
+java = java[:method_body + 1] + activity_branch + java[method_body + 1:]
+
 anchor="        @JavascriptInterface\n        public void shareCurrentApk() {"
 java=once(java,anchor,
 "        @JavascriptInterface\n        public void downloadExtraProfilePhoto() {\n            runOnUiThread(() -> MainActivity.this.requestExtraProfilePhotoSave());\n        }\n\n"+anchor,
