@@ -128,8 +128,8 @@ save=r'''    /** Saves the second supplied profile photo through Android's syste
 '''
 java=once(java,"    private void shareTextNative(String text) {",save+"    private void shareTextNative(String text) {","V31 save methods")
 java, activity_count = re.subn(
-    r"        super\\.onActivityResult\\(requestCode, resultCode, data\\);\\s*if \\(requestCode == DEVICE_CREDENTIAL_REQUEST\\) \\{",
-    "        super.onActivityResult(requestCode, resultCode, data);\\n        if (requestCode == EXTRA_PROFILE_PHOTO_SAVE_REQUEST) {\\n            if (resultCode == RESULT_OK && data != null && data.getData() != null) writeExtraProfilePhoto(data.getData());\\n            return;\\n        }\\n        if (requestCode == DEVICE_CREDENTIAL_REQUEST) {",
+    r"        super\.onActivityResult\(requestCode, resultCode, data\);\s*if \(requestCode == DEVICE_CREDENTIAL_REQUEST\) \{",
+    "        super.onActivityResult(requestCode, resultCode, data);\n        if (requestCode == EXTRA_PROFILE_PHOTO_SAVE_REQUEST) {\n            if (resultCode == RESULT_OK && data != null && data.getData() != null) writeExtraProfilePhoto(data.getData());\n            return;\n        }\n        if (requestCode == DEVICE_CREDENTIAL_REQUEST) {",
     java, count=1
 )
 if activity_count != 1:
