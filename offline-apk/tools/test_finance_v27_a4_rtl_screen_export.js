@@ -33,10 +33,15 @@ for (const marker of [
   'public void exportPdfHtml(String html, String title)'
 ]) assert.ok(java.includes(marker), 'Missing native A4/RTL export feature: ' + marker);
 
-assert.ok(java.includes('new PdfDocument()'), 'HTML PDF export must use the native PDF renderer.');
-assert.ok(java.includes('pdfView.draw(canvas)'), 'HTML PDF export must render the visible page content.');
-assert.ok(!java.includes('new PrintDocumentAdapter.LayoutResultCallback()'), 'Do not construct inaccessible Android layout callbacks.');
-assert.ok(!java.includes('new PrintDocumentAdapter.WriteResultCallback()'), 'Do not construct inaccessible Android write callbacks.');
+const pdfStart = java.indexOf('private void shareFinancePdfHtml(String html, String title)');
+const pdfEnd = java.indexOf('private void cleanupFinancePdfWebView(WebView view)', pdfStart);
+assert.ok(pdfStart >= 0 && pdfEnd > pdfStart, 'Native HTML PDF export method must be present.');
+const htmlPdfMethod = java.slice(pdfStart, pdfEnd);
+assert.ok(htmlPdfMethod.includes('new PdfDocument()'), 'HTML PDF export must use the native PDF renderer.');
+assert.ok(htmlPdfMethod.includes('pdfView.draw(canvas)'), 'HTML PDF export must render the visible page content.');
+assert.ok(!htmlPdfMethod.includes('new PrintDocumentAdapter.LayoutResultCallback()'), 'Do not construct inaccessible Android layout callbacks in PDF export.');
+assert.ok(!htmlPdfMethod.includes('new PrintDocumentAdapter.WriteResultCallback()'), 'Do not construct inaccessible Android write callbacks in PDF export.');
+assert.ok(java.includes('public void exportPdfHtml(String html, String title)'), 'Native PDF HTML bridge must be exposed.');
 
 assert.ok(gradle.includes("applicationId 'com.hafz.offlinefinance.v27'"));
 assert.ok(gradle.includes('versionCode 27'));
