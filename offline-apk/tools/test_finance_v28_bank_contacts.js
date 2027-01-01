@@ -46,10 +46,24 @@ for (const marker of [
   "id:'fmfb',name:'د افغانستان لومړی مایکروفایننس بانک (FMFB-A)'",
   "id:'ghazanfar',name:'غزنفر بانک'",
   "id:'nbp',name:'نیشنل بانک آف پاکستان – کابل څانګه'",
-  "whatsapp:'93700001111'",
+  "phone:'+93202102119'",
+  "email:'info@pashtanybank.com'",
+  "phone:'+93791600800'",
+  "email:'customerservice@azizibank.af'",
+  "phone:'+93202551700'",
+  "email:'info@ibafg.af'",
+  "email:'info@maiwandbank.com'",
+  "whatsapp:'93702755557'",
   "whatsapp:'93790010104'",
-  "whatsapp:'93798786786'"
+  "whatsapp:'93798786786'",
+  "email:'info@nbp.com.af'"
 ]) assert.ok(bankData.includes(marker), 'Missing verified bank directory data: ' + marker);
+assert.ok(!bankData.includes("93700001111"), 'Placeholder WhatsApp number must never be included.');
+assert.equal((bankData.match(/whatsapp:'[0-9]+'/g)||[]).length, 3,
+  'Only the three officially published WhatsApp contacts may be enabled.');
+assert.ok(html.includes('دا د بانک رسمي SMS Banking خدمت نه دی'),
+  'The SMS composer must clearly state that SMS Banking availability is not guaranteed.');
+
 
 for (const marker of [
   'id="bankSelect"',
