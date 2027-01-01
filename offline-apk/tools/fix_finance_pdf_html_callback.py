@@ -18,9 +18,13 @@ end_match = re.search(
 )
 if not start_match or not end_match or end_match.start() <= start_match.start():
     print("PDF-related generated Java declarations and references:")
-    for line_number, line in enumerate(source.splitlines(), 1):
-        if re.search(r"pdf|printdocument|sharefinance|exportpdf", line, re.I):
-            print(f"{line_number}: {line[:240]}")
+    lines = source.splitlines()
+    for needle in ("rootLayout", "activePrintWebView", "printFinanceHtml", "shareFinancePdf", "exportPdf", "class NativeBridge"):
+        hits = [i for i, line in enumerate(lines) if needle.lower() in line.lower()]
+        for hit in hits[:2]:
+            print(f"--- {needle} around line {hit + 1} ---")
+            for index in range(max(0, hit - 5), min(len(lines), hit + 45)):
+                print(f"{index + 1}: {lines[index][:240]}")
     raise SystemExit(
         "Could not locate the generated HTML-to-PDF method: "
         f"share={bool(start_match)}, cleanup={bool(end_match)}, "
