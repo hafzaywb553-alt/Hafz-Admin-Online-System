@@ -1,31 +1,42 @@
-# Finance App V25 — Keyboard Focus Fix
+# د حافظ د دوو اپلیکیشنونو Repository
 
-This repository is the preserved source and APK baseline for the exact **Finance-App-V25-Keyboard-Focus-Fix.apk** supplied for this project.
+په دې Repository کې یوازې دوه جلا اپلیکیشنونه ساتل کېږي. د دواړو APK فایلونه او اړوند سرچینې په جلا ډول تنظیم شوي دي.
 
-## Verified APK identity
+## ۱) د افغانستان اسلامي امارت د کره کمیسیون د فورمو د ثبت او مدیریت سیسټم
 
-- File: `Finance-App-V25-Keyboard-Focus-Fix.apk`
-- SHA-256: `7ac6cf62799fe51616c721e08710360e00afbc389c737a1817d268dfa6c1340d`
-- Android package: `com.hafz.offlinefinance.v25`
-- Version: `2.5` (version code `25`)
-- Minimum Android: `6.0 / API 23`
-- Target Android: `API 35`
+**حالت:** بشپړ آنلاین — د انټرنېټ، Firebase Authentication او Cloud Firestore له لارې کار کوي.
 
-## Source of truth
+- ویب‌اپ سرچینې د Repository په اصلي root کې دي.
+- اصلي APK: `karah-commission.apk`
+- د پیل پاڼه: `index.html`
+- د ننوتلو پاڼه: `login.html`
+- د فورمو، راپورونو، لټون، مدیر، تنظیماتو، حضور، PWA او اړوندو خدماتو فایلونه په root کې ساتل شوي دي.
+- Firebase پروژه: `hafz-admin-online-system`
+- Firebase configuration: `.firebaserc`, `firebase.json`, `firestore.rules`
+- د آنلاین Hosting د خپرولو Workflow: `.github/workflows/firebase-hosting.yml`
 
-- `offline-apk/app/src/main/assets/index.html.gz.*` contains the verified base HTML in split/compressed form. The V25 workflow restores it before applying the approved V19–V25 changes.
-- `offline-apk/app/src/main/java/com/hafz/offlinefinance/MainActivity.java` contains the native Android WebView, biometric, file-sharing and keyboard-window integration base.
-- `offline-apk/app/src/main/AndroidManifest.xml`, Gradle files and `res/` contain the Android package and build configuration.
-- `offline-apk/tools/` contains the V25 build patches and regression tests.
+د `offline-apk/` فولډر د Firebase Hosting له خپرولو څخه په `firebase.json` کې مستثنا شوی، څو آفلاین اپ د آنلاین کمیسیون د ویب‌اپ برخه ونه ګرځي.
 
-The generated `index.html` is intentionally not stored as a competing editable source: the build workflow recreates it from the compressed base and applies the versioned patches in order.
+## ۲) د مالي مدیریت اپلیکیشن
 
-## Rebuild baseline
+**حالت:** بشپړ آفلاین — اصلي محاسبات او معلومات د موبایل په محلي WebView ذخیره کې ساتل کېږي؛ د عادي کار لپاره Firebase یا سرور ته اړتیا نه لري.
 
-Open GitHub Actions and manually run **Build Finance V25 - Keyboard Focus Fix**. The workflow verifies the package metadata, Android compatibility, universal APK layout, inline JavaScript and the V25 regression tests, then uploads the APK as a workflow artifact.
+- اصلي APK: `offline-apk/Finance-App-V25-Keyboard-Focus-Fix.apk`
+- Android Source: `offline-apk/app/src/main/`
+- د معاشونو او نېټو HTML/JavaScript سرچینه: `offline-apk/app/src/main/assets/`
+- د Android Native برخه: `offline-apk/app/src/main/java/com/hafz/offlinefinance/MainActivity.java`
+- د Gradle او Manifest تنظیمات: `offline-apk/`
+- د V25 اصلاحاتو او ازموینو سکریپټونه: `offline-apk/tools/`
+- د جوړولو Workflow: `.github/workflows/build-finance-v25-keyboard-focus-fix.yml`
 
-The workflow is manual-only so this frozen V25 reference build does not replace or overwrite its published release when later approved source changes are committed.
+د V25 ثابت مشخصات:
+- Package: `com.hafz.offlinefinance.v25`
+- Version: `2.5` / versionCode `25`
+- Minimum Android: `6.0 (API 23)`
+- APK SHA-256: `7ac6cf62799fe51616c721e08710360e00afbc389c737a1817d268dfa6c1340d`
 
-## Important compatibility note
+## مهمه د ساتنې قاعده
 
-V25 uses a distinct package ID and a debug signing identity because the prior V24 signing key was unavailable. V24 local data is not automatically transferred to V25, and a future update that installs over V25 must use the matching signing key. Preserve the APK and export any important app data before reinstalling or clearing app storage.
+دا دوه اپلیکیشنونه جلا دي. د آنلاین کمیسیون Firebase، ویب‌پاڼې، Firestore Rules او APK باید د مالي مدیریت آفلاین سرچینو یا ډیټابېس سره ګډ نه شي. همدارنګه د مالي مدیریت آفلاین APK باید د کمیسیون په آنلاین Hosting کې خپور نه شي.
+
+د V25 له APK څخه د معلوماتو د ساتلو/بېرته راوستلو پر مهال د موبایل محلي ذخیره جلا بیک‌اپ کړئ؛ د APK بیا نصب یا د اپ معلوماتو پاکول محلي معلومات اغېزمنولای شي.

@@ -1,6 +1,13 @@
 name: Build Finance V25 - Keyboard Focus Fix
 
 on:
+  push:
+    branches:
+      - finance-v25-keyboard-focus-fix-20261127
+    paths:
+      - "offline-apk/**"
+      - ".github/workflows/build-finance-v25-keyboard-focus-fix.yml"
+      - "FINANCE-V22-FOUR-SECTIONS-README.md"
   workflow_dispatch:
 
 permissions:
@@ -143,3 +150,23 @@ jobs:
           path: dist-apk/Finance-App-V25-Keyboard-Focus-Fix.apk
           if-no-files-found: error
           retention-days: 90
+
+      - name: Publish direct APK download
+        if: github.event_name == 'push' && github.ref == 'refs/heads/finance-v25-keyboard-focus-fix-20261127'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: finance-v25-keyboard-focus-fix-20261127
+          name: Finance V25 - Keyboard Focus Fix
+          body: |
+            Finance V25 is built from the verified V18 base plus the validated leave-calculator, Friday-exclusion, four-section, salary-table and settings repairs. It retains the original four-section finance system and calculations.
+            Android 6–14 uses the platform's actual adjustResize content window without subtracting IME height twice. Android 15+ resizes the WebView using system-bar and IME insets. Every editable field is scrolled into the visible viewport, with and without VisualViewport support. Existing Settings Help interactions remain in place.
+            The original four sections, military salary and allowance tables, Friday-excluded leave calculator, Solar/Lunar/Gregorian calendars, contacts, settings and local offline storage behavior are retained.
+            Automated checks verify the salary/allowance table hash, application regressions and the Help modal controller actions.
+            Android minimum: 6.0 (API 23). Universal APK: no ABI-specific native libraries.
+            Package: com.hafz.offlinefinance.v25
+            Version: 2.5 (25). A separate package ID is used because the previous V24 debug-signing private key is not available. Keep V24 installed as a data backup; its local records are not automatically transferred to V25.
+            Signing: this APK is debug-signed. A persistent private release signing key is required before future updates can replace this installation in place.
+          files: dist-apk/Finance-App-V25-Keyboard-Focus-Fix.apk
+          make_latest: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
