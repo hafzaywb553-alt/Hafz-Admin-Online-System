@@ -243,7 +243,7 @@ jobs:
           install -m 644 dist-apk/Finance-App-V29-Bank-Security-Help-Profile.apk Finance-App-V29-Bank-Security-Help-Profile.apk
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git rm -f --ignore-unmatch Finance-App-V25-Keyboard-Focus-Fix.apk Finance-App-V26-Backup-Print-Export.apk Finance-App-V27-A4-RTL-Screen-Export.apk Finance-App-V29-Bank-Security-Help-Profile.apk
+          git rm -f --ignore-unmatch Finance-App-V25-Keyboard-Focus-Fix.apk Finance-App-V26-Backup-Print-Export.apk Finance-App-V27-A4-RTL-Screen-Export.apk Finance-App-V28-Afghanistan-Bank-Contacts.apk
           git add Finance-App-V29-Bank-Security-Help-Profile.apk
           if git diff --cached --quiet; then
             echo "Finance V29 root APK is already up to date."
