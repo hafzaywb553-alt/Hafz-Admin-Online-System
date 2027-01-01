@@ -113,7 +113,6 @@ jobs:
           print("PASS: Android Print callbacks delegated correctly.")
           PY
           python offline-apk/tools/add_finance_v26_backup_print_export.py
-          python offline-apk/tools/fix_finance_pdf_html_callback.py
           rm offline-apk/tools/add_finance_v26_backup_print_export.py
 
       - name: Test V26 features and preserved sections
@@ -121,6 +120,8 @@ jobs:
 
       - name: Apply V27 A4, RTL and screen-faithful exports
         run: python offline-apk/tools/apply_finance_v27_a4_rtl_screen_export.py
+      - name: Replace V27 HTML PDF renderer with native A4 implementation
+        run: python offline-apk/tools/fix_finance_pdf_html_callback.py
 
       - name: Test V27 A4, RTL and visible-screen exports
         run: node offline-apk/tools/test_finance_v27_a4_rtl_screen_export.js
