@@ -154,7 +154,7 @@ gradle=once(gradle,"versionName '3.0'","versionName '3.1'","V31 name")
 
 for x in ("Finance V31: second independent profile photo with Save As","finance-extra-profile-card","profile-extra.jpg","financeV31SparkleOrbit","عکس ډاونلوډ"):
     if x not in html: raise SystemExit("Missing V31 UI marker: "+x)
-for x in ("Finance V30: clean bank page and animated profile orbit","financeV30HaloRotate","financeV30GoldOrbit",'class="finance-profile-card"'):
+for x in ("Finance V30: clean bank page and animated profile orbit","financeV30HaloRotate","financeV30GoldOrbit","profile.className='finance-profile-card'"):
     if x not in html: raise SystemExit("Original first photo design was not preserved: "+x)
 for x in ("EXTRA_PROFILE_PHOTO_SAVE_REQUEST","Intent.ACTION_CREATE_DOCUMENT",'getAssets().open("profile-extra.jpg")',"downloadExtraProfilePhoto()"):
     if x not in java: raise SystemExit("Missing native download marker: "+x)
