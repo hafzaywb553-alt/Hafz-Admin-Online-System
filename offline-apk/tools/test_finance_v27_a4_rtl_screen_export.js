@@ -21,11 +21,11 @@ assert.ok(!html.includes("rows=[ [title],['Exported'"), 'Export must not add exp
 assert.ok(!html.includes("rows=[[title],['Exported'"), 'Export must not add export timestamps.');
 
 for (const marker of [
-  'paperSize=\"9\"',
-  'orientation=\"portrait\"',
-  'fitToWidth=\"1\"',
-  'rightToLeft=\"1\"',
-  'readingOrder=\"2\"',
+  'paperSize=\\"9\\"',
+  'orientation=\\"portrait\\"',
+  'fitToWidth=\\"1\\"',
+  'rightToLeft=\\"1\\"',
+  'readingOrder=\\"2\\"',
   'xl/styles.xml',
   'createPrintDocumentAdapter',
   'PrintAttributes.MediaSize.ISO_A4',
