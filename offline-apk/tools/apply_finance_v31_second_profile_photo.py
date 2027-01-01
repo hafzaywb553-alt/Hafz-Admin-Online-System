@@ -119,7 +119,7 @@ css=r"""
 @keyframes financeV31SparkleOrbit{from{transform:rotate(0deg)}to{transform:rotate(-360deg)}}
 @media(prefers-reduced-motion:reduce){.finance-extra-photo-stage,.finance-extra-photo-stage::before,.finance-extra-photo-stage::after{animation:none!important}}
 """
-i=html.rfind("</style>")
+i=html.find("</style>")
 if i<0: raise SystemExit("No stylesheet anchor.")
 html=html[:i]+css+"\n"+html[i:]
 
