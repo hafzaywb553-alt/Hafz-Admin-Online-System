@@ -53,7 +53,7 @@ for (const marker of [
   "phone:'+93202551700'",
   "email:'info@ibafg.af'",
   "email:'info@maiwandbank.com'",
-  "whatsapp:'93702755557'",
+  "whatsapp:'93704080808'",
   "whatsapp:'93790010104'",
   "whatsapp:'93798786786'",
   "email:'info@nbp.com.af'"
