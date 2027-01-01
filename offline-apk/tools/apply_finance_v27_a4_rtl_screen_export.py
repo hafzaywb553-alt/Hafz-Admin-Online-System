@@ -407,8 +407,8 @@ for marker in [
             raise SystemExit("Missing V27 visible-screen HTML feature: " + marker)
 
 for marker in [
-    "paperSize=\"9\"", "orientation=\"portrait\"", "rightToLeft=\"1\"",
-    "readingOrder=\"2\"", "xl/styles.xml", "createPrintDocumentAdapter",
+    'paperSize=\\\"9\\\"', 'orientation=\\\"portrait\\\"', 'rightToLeft=\\\"1\\\"',
+    'readingOrder=\\\"2\\\"', "xl/styles.xml", "createPrintDocumentAdapter",
     "PrintAttributes.MediaSize.ISO_A4", "private void shareFinancePdfHtml(String html, String title)",
     "public void exportPdfHtml(String html, String title)",
 ]:
