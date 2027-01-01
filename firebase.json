@@ -6,6 +6,8 @@
       "**/.*",
       "**/node_modules/**",
       "karah-commission.apk",
+      "Finance-App-V18.apk",
+      "Finance-App-V25-Keyboard-Focus-Fix.apk",
       "offline-apk/**"
     ],
     "headers": [

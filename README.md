@@ -1,42 +1,41 @@
 # د حافظ د دوو اپلیکیشنونو Repository
 
-په دې Repository کې یوازې دوه جلا اپلیکیشنونه ساتل کېږي. د دواړو APK فایلونه او اړوند سرچینې په جلا ډول تنظیم شوي دي.
+په دې Repository کې یوازې دوه اپلیکیشنونه ساتل کېږي.
 
 ## ۱) د افغانستان اسلامي امارت د کره کمیسیون د فورمو د ثبت او مدیریت سیسټم
 
-**حالت:** بشپړ آنلاین — د انټرنېټ، Firebase Authentication او Cloud Firestore له لارې کار کوي.
+**ډول:** بشپړ آنلاین
 
-- ویب‌اپ سرچینې د Repository په اصلي root کې دي.
-- اصلي APK: `karah-commission.apk`
-- د پیل پاڼه: `index.html`
-- د ننوتلو پاڼه: `login.html`
-- د فورمو، راپورونو، لټون، مدیر، تنظیماتو، حضور، PWA او اړوندو خدماتو فایلونه په root کې ساتل شوي دي.
+- APK: `karah-commission.apk`
+- ویب‌اپ: د Repository په اصلي root کې
+- ننوتل: `login.html`
+- اصلي پاڼه: `index.html`
 - Firebase پروژه: `hafz-admin-online-system`
-- Firebase configuration: `.firebaserc`, `firebase.json`, `firestore.rules`
-- د آنلاین Hosting د خپرولو Workflow: `.github/workflows/firebase-hosting.yml`
-
-د `offline-apk/` فولډر د Firebase Hosting له خپرولو څخه په `firebase.json` کې مستثنا شوی، څو آفلاین اپ د آنلاین کمیسیون د ویب‌اپ برخه ونه ګرځي.
+- د Authentication او Cloud Firestore سرچینې: `firebase.js`, `firestore.rules`
+- د فورمو، کارکوونکو/مدیر، لټون، راپورونو، تنظیماتو، PWA او اړوندو برخو فایلونه په root کې دي.
+- آنلاین خپرول: `.github/workflows/firebase-hosting.yml`
+- د رسمي APK ډاونلوډ/شریکولو برخه د ننوتلو پاڼې په دننه کې موجوده ده.
 
 ## ۲) د مالي مدیریت اپلیکیشن
 
-**حالت:** بشپړ آفلاین — اصلي محاسبات او معلومات د موبایل په محلي WebView ذخیره کې ساتل کېږي؛ د عادي کار لپاره Firebase یا سرور ته اړتیا نه لري.
+**ډول:** بشپړ آفلاین
 
-- اصلي APK: `offline-apk/Finance-App-V25-Keyboard-Focus-Fix.apk`
-- Android Source: `offline-apk/app/src/main/`
-- د معاشونو او نېټو HTML/JavaScript سرچینه: `offline-apk/app/src/main/assets/`
-- د Android Native برخه: `offline-apk/app/src/main/java/com/hafz/offlinefinance/MainActivity.java`
-- د Gradle او Manifest تنظیمات: `offline-apk/`
-- د V25 اصلاحاتو او ازموینو سکریپټونه: `offline-apk/tools/`
+- APK: `Finance-App-V25-Keyboard-Focus-Fix.apk`
+- د Android او HTML/JavaScript سرچینه: `offline-apk/`
+- Native Android: `offline-apk/app/src/main/java/com/hafz/offlinefinance/MainActivity.java`
+- د معاشونو، نېټو، محلي ذخیرې او تنظیماتو سرچینه: `offline-apk/app/src/main/assets/`
+- د V25 اصلاحات او اتومات ازموینې: `offline-apk/tools/`
 - د جوړولو Workflow: `.github/workflows/build-finance-v25-keyboard-focus-fix.yml`
+- د مستقیم فایل شریکولو Workflow: `.github/workflows/publish-finance-apk.yml`
 
-د V25 ثابت مشخصات:
-- Package: `com.hafz.offlinefinance.v25`
-- Version: `2.5` / versionCode `25`
-- Minimum Android: `6.0 (API 23)`
-- APK SHA-256: `7ac6cf62799fe51616c721e08710360e00afbc389c737a1817d268dfa6c1340d`
+**V25 مشخصات:** Package `com.hafz.offlinefinance.v25`، Version `2.5`، Version Code `25`، لږ تر لږه Android `6.0 / API 23`.
 
-## مهمه د ساتنې قاعده
+APK SHA-256:
+`7ac6cf62799fe51616c721e08710360e00afbc389c737a1817d268dfa6c1340d`
 
-دا دوه اپلیکیشنونه جلا دي. د آنلاین کمیسیون Firebase، ویب‌پاڼې، Firestore Rules او APK باید د مالي مدیریت آفلاین سرچینو یا ډیټابېس سره ګډ نه شي. همدارنګه د مالي مدیریت آفلاین APK باید د کمیسیون په آنلاین Hosting کې خپور نه شي.
+## د دوو اپلیکیشنونو د جلا ساتلو اصول
 
-د V25 له APK څخه د معلوماتو د ساتلو/بېرته راوستلو پر مهال د موبایل محلي ذخیره جلا بیک‌اپ کړئ؛ د APK بیا نصب یا د اپ معلوماتو پاکول محلي معلومات اغېزمنولای شي.
+- د کره کمیسیون سیستم آنلاین دی او د Firebase له لارې کار کوي.
+- د مالي مدیریت اپلیکیشن آفلاین دی؛ محلي معلومات یې له Firebase سره نه ګډېږي.
+- د Firebase Hosting تنظیم د دواړو APK فایلونو او د `offline-apk/` د سرچینو فولډر د آنلاین وېب‌پاڼې له خپرولو څخه مستثنا کوي.
+- په Repository کې د نصب وړ APK فایلونه یوازې همدا دوه دي.
