@@ -131,7 +131,7 @@ bank_css = r'''
  .bank-actions{grid-template-columns:1fr}
 }
 '''
-html = replace_once(html, "</style>", bank_css + "\n</style>", "V28 bank CSS")
+html = replace_once(html, "</style>\n</head>", bank_css + "\n</style>\n</head>", "V28 bank CSS")
 
 # Make all five tabs participate in the same single-section navigation controller.
 show_old = r'''function showSection(id,btn){
