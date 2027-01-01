@@ -15,36 +15,7 @@ def once(s,a,b,label):
 if "Finance V31: second independent profile photo with Save As" in html:
     raise SystemExit("V31 is already applied.")
 
-# Repair the existing V27 print HTML return expression into a safe array join.
-# The page content and A4/RTL CSS stay identical; this only avoids a raw newline
-# accidentally splitting a JavaScript single-quoted string in WebView.
-print_function = "function financePrintHTML(sectionId){"
-print_start = html.find(print_function)
-if print_start < 0:
-    raise SystemExit("The existing A4 print HTML function is missing.")
-print_end = html.find("\n}", print_start)
-if print_end < 0:
-    raise SystemExit("Could not locate the end of the existing print HTML function.")
-return_start = html.find(" return ", print_start, print_end)
-if return_start < 0:
-    raise SystemExit("Could not locate the existing print HTML return statement.")
-safe_print_return = """ return [
-  '<!doctype html><html lang="',
-  (settings.lang||'ps'),
-  '" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=720,initial-scale=1"><title>',
-  financeSectionTitle(sectionId),
-  '</title><style>',
-  css,
-  ' ',
-  pageCss,
-  '</style></head><body class="',
-  bodyClass,
-  '"><main class="main">',
-  clone.outerHTML,
-  '</main></body></html>'
- ].join('');
-"""
-html = html[:return_start] + safe_print_return + html[print_end:]
+# The existing V30 build already contains the verified A4 print renderer; preserve it unchanged.
 if not ap.is_file() or ap.stat().st_size<5000 or not ap.read_bytes().startswith(bytes.fromhex("FFD8FF")):
     raise SystemExit("The second profile JPEG asset is missing or invalid.")
 
