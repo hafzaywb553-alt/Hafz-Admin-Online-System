@@ -93,7 +93,7 @@ html = html[:start] + new_collect + html[end:]
 
 # Both Print and PDF render the same visible HTML snapshot.
 old_print_start = "function financePrintHTML(sectionId){"
-old_print_end = "\n function runFinanceFeature(action,button){"
+old_print_end = "\nfunction runFinanceFeature(action,button){"
 start = html.find(old_print_start)
 end = html.find(old_print_end, start)
 if start < 0 or end < 0:
