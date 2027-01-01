@@ -16,6 +16,30 @@ if "Finance V31: second independent profile photo with Save As" in html:
     raise SystemExit("V31 is already applied.")
 
 # The existing V30 build already contains the verified A4 print renderer; preserve it unchanged.
+# Repair only the existing print HTML return string: its CSS newline is currently raw inside a JS quote.
+safe_print_return = """ return [
+  '<!doctype html><html lang="',
+  (settings.lang||'ps'),
+  '" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=720,initial-scale=1"><title>',
+  financeSectionTitle(sectionId),
+  '</title><style>',
+  css,
+  '\\n',
+  pageCss,
+  '</style></head><body class="',
+  bodyClass,
+  '"><main class="main">',
+  clone.outerHTML,
+  '</main></body></html>'
+ ].join('');
+"""
+html, print_count = re.subn(
+    r" return '<!doctype html><html lang=.*?</body></html>';",
+    lambda match: safe_print_return.rstrip(),
+    html, count=1, flags=re.S
+)
+if print_count != 1:
+    raise SystemExit(f"Expected one invalid print HTML return string, fixed {print_count}.")
 if not ap.is_file() or ap.stat().st_size<5000 or not ap.read_bytes().startswith(bytes.fromhex("FFD8FF")):
     raise SystemExit("The second profile JPEG asset is missing or invalid.")
 
