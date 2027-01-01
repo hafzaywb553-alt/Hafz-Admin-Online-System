@@ -17,6 +17,10 @@ end_match = re.search(
     source,
 )
 if not start_match or not end_match or end_match.start() <= start_match.start():
+    print("PDF-related generated Java declarations and references:")
+    for line_number, line in enumerate(source.splitlines(), 1):
+        if re.search(r"pdf|printdocument|sharefinance|exportpdf", line, re.I):
+            print(f"{line_number}: {line[:240]}")
     raise SystemExit(
         "Could not locate the generated HTML-to-PDF method: "
         f"share={bool(start_match)}, cleanup={bool(end_match)}, "
