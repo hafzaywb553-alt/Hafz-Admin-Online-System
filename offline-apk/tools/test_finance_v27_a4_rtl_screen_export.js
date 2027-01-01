@@ -33,6 +33,11 @@ for (const marker of [
   'public void exportPdfHtml(String html, String title)'
 ]) assert.ok(java.includes(marker), 'Missing native A4/RTL export feature: ' + marker);
 
+assert.ok(java.includes('new PdfDocument()'), 'HTML PDF export must use the native PDF renderer.');
+assert.ok(java.includes('pdfView.draw(canvas)'), 'HTML PDF export must render the visible page content.');
+assert.ok(!java.includes('new PrintDocumentAdapter.LayoutResultCallback()'), 'Do not construct inaccessible Android layout callbacks.');
+assert.ok(!java.includes('new PrintDocumentAdapter.WriteResultCallback()'), 'Do not construct inaccessible Android write callbacks.');
+
 assert.ok(gradle.includes("applicationId 'com.hafz.offlinefinance.v27'"));
 assert.ok(gradle.includes('versionCode 27'));
 assert.ok(gradle.includes("versionName '2.7'"));
