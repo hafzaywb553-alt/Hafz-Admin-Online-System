@@ -1,4 +1,4 @@
-name: Build Finance V30 - Clean Bank Page and Animated Profile
+name: Build Finance V31 - Clean Bank Page and Animated Profile
 
 on:
   push:
@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   build:
-    name: Build, test and publish Finance V30 APK
+    name: Build, test and publish Finance V31 APK
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -132,17 +132,23 @@ jobs:
       - name: Test Finance V28 bank contacts and privacy
         run: node offline-apk/tools/test_finance_v28_bank_contacts.js
 
-      - name: Add V30 bank security Help and supplied profile photo
+      - name: Add V31 bank security Help and supplied profile photo
         run: python offline-apk/tools/apply_finance_v29_profile_help.py
 
-      - name: Test V30 Help, profile image and preserved bank section
+      - name: Test V31 Help, profile image and preserved bank section
         run: node offline-apk/tools/test_finance_v29_profile_help.js
 
       - name: Remove bank-page warning and add animated profile orbit
         run: python offline-apk/tools/apply_finance_v30_bank_clean_profile_orbit.py
 
-      - name: Test V30 bank page cleanup and profile orbit animation
+      - name: Test V31 bank page cleanup and profile orbit animation
         run: node offline-apk/tools/test_finance_v30_bank_clean_profile_orbit.js
+
+      - name: Add the second supplied profile photo and Android Save As download
+        run: python offline-apk/tools/apply_finance_v31_second_profile_photo.py
+
+      - name: Test V31 second photo, preserved first photo and Save As download
+        run: node offline-apk/tools/test_finance_v31_second_profile_photo.js
 
 
       - name: Check application JavaScript syntax
@@ -154,7 +160,7 @@ jobs:
           if marker not in source or "</script>" not in source:
               raise SystemExit("Inline application JavaScript is missing.")
           script = source.split(marker, 1)[1].split("</script>", 1)[0]
-          Path("/tmp/finance-v30-inline.js").write_text(script, encoding="utf-8")
+          Path("/tmp/finance-v31-inline.js").write_text(script, encoding="utf-8")
           PY
           node --check /tmp/finance-v30-inline.js
 
@@ -192,7 +198,7 @@ jobs:
           test -s "$apk"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$apk"
           badging="$("$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$apk")"
-          printf '%s\n' "$badging" | grep "package: name='com.hafz.offlinefinance.v30' versionCode='30' versionName='3.0'"
+          printf '%s\n' "$badging" | grep "package: name='com.hafz.offlinefinance.v31' versionCode='31' versionName='3.1'"
           printf '%s\n' "$badging" | grep "sdkVersion:'23'"
           printf '%s\n' "$badging" | grep "targetSdkVersion:'35'"
           if unzip -Z1 "$apk" | grep -q '^lib/'; then
@@ -200,18 +206,18 @@ jobs:
             exit 1
           fi
           mkdir -p dist-apk
-          cp "$apk" dist-apk/Finance-App-V30-Bank-Clean-Profile-Orbit.apk
-          (cd dist-apk && sha256sum Finance-App-V30-Bank-Clean-Profile-Orbit.apk > Finance-App-V30-Bank-Clean-Profile-Orbit.apk.sha256)
-          unzip -tq dist-apk/Finance-App-V30-Bank-Clean-Profile-Orbit.apk
-          ls -lh dist-apk/Finance-App-V30-Bank-Clean-Profile-Orbit.apk dist-apk/Finance-App-V30-Bank-Clean-Profile-Orbit.apk.sha256
+          cp "$apk" dist-apk/Finance-App-V31-Second-Profile-Photo-Download.apk
+          (cd dist-apk && sha256sum Finance-App-V31-Second-Profile-Photo-Download.apk > Finance-App-V31-Second-Profile-Photo-Download.apk.sha256)
+          unzip -tq dist-apk/Finance-App-V31-Second-Profile-Photo-Download.apk
+          ls -lh dist-apk/Finance-App-V31-Second-Profile-Photo-Download.apk dist-apk/Finance-App-V31-Second-Profile-Photo-Download.apk.sha256
 
       - name: Upload installable APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Finance-App-V30-Bank-Clean-Profile-Orbit
+          name: Finance-App-V31-Second-Profile-Photo-Download
           path: |
-            dist-apk/Finance-App-V30-Bank-Clean-Profile-Orbit.apk
-            dist-apk/Finance-App-V30-Bank-Clean-Profile-Orbit.apk.sha256
+            dist-apk/Finance-App-V31-Second-Profile-Photo-Download.apk
+            dist-apk/Finance-App-V31-Second-Profile-Photo-Download.apk.sha256
           if-no-files-found: error
           retention-days: 90
 
@@ -219,40 +225,40 @@ jobs:
         if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: finance-v30-bank-clean-profile-orbit-20270101
-          name: Finance V30 - Bank Security Help and Profile
+          tag_name: finance-v31-second-photo-download-20270101
+          name: Finance V31 - Second Profile Photo and Download
           body: |
-            Finance V30 preserves the existing offline finance tools and adds a fifth tab, “Bank Contacts”, immediately after “Contact”.
+            Finance V31 preserves the existing offline finance tools and adds a fifth tab, “Bank Contacts”, immediately after “Contact”.
             The bank directory contains the 11 operational banks shown in Da Afghanistan Bank’s licensed-bank list. It uses publicly listed bank contact channels only.
             The request form prepares a Pashto message for current balance, latest incoming transfer, latest outgoing transfer or recent account movements. The account number is not stored by this app.
             WhatsApp, SMS and email open pre-filled drafts; the user reviews the message and presses Send in the relevant app. This APK does not connect to bank databases and cannot retrieve balances or transactions by itself.
             Print and PDF retain the same visible A4 portrait RTL screen export; Excel retains A4/RTL/right-aligned visible-screen export. Backup and restore, salary tables, date conversion, leave calculator, keyboard and Settings Help remain.
             Never send a PIN, password, OTP or card CVV. Bank channels and availability can change; verify the official bank contact before sharing account details.
             Android minimum: 6.0 (API 23). Universal APK: no ABI-specific native libraries.
-            V30 removes the full security notice from the Bank Contacts page, keeps the security Help topic in Settings, and adds softly rotating colored rings and orbiting golden particles around the supplied profile photo below the print/files toolbar.
-            Package: com.hafz.offlinefinance.v30; Version: 3.0 (30).
-            Compatibility note: V30 uses a new package ID because the previous debug signing key is not persistent. V29 remains installed separately; its saved local data is not automatically imported. Back up data before uninstalling V29.
+            V31 preserves the first profile photo and all its V30 lighting and animation unchanged. It adds the newly supplied second photo as a separate card at the very end of Settings, with its own slow neon frame, rotating colored lights and golden/cyan sparkles. The second photo has a Download button that opens Android's Save As document picker.
+            Package: com.hafz.offlinefinance.v30; Version: 3.1 (31).
+            Compatibility note: V31 uses a new package ID because the previous debug signing key is not persistent. V30 remains installed separately; its saved local data is not automatically imported. Back up data before uninstalling V30.
             Signing: debug-signed. A persistent private release signing key is needed for future in-place updates.
           files: |
-            dist-apk/Finance-App-V30-Bank-Clean-Profile-Orbit.apk
-            dist-apk/Finance-App-V30-Bank-Clean-Profile-Orbit.apk.sha256
+            dist-apk/Finance-App-V31-Second-Profile-Photo-Download.apk
+            dist-apk/Finance-App-V31-Second-Profile-Photo-Download.apk.sha256
           make_latest: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Publish V30 as the current root APK and retire older root copies
+      - name: Publish V31 as the current root APK and retire older root copies
         if: github.ref == 'refs/heads/main'
         shell: bash
         run: |
           set -euo pipefail
-          install -m 644 dist-apk/Finance-App-V30-Bank-Clean-Profile-Orbit.apk Finance-App-V30-Bank-Clean-Profile-Orbit.apk
+          install -m 644 dist-apk/Finance-App-V31-Second-Profile-Photo-Download.apk Finance-App-V31-Second-Profile-Photo-Download.apk
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git rm -f --ignore-unmatch Finance-App-V25-Keyboard-Focus-Fix.apk Finance-App-V26-Backup-Print-Export.apk Finance-App-V27-A4-RTL-Screen-Export.apk Finance-App-V28-Afghanistan-Bank-Contacts.apk Finance-App-V29-Bank-Security-Help-Profile.apk
-          git add Finance-App-V30-Bank-Clean-Profile-Orbit.apk
+          git rm -f --ignore-unmatch Finance-App-V25-Keyboard-Focus-Fix.apk Finance-App-V26-Backup-Print-Export.apk Finance-App-V27-A4-RTL-Screen-Export.apk Finance-App-V28-Afghanistan-Bank-Contacts.apk Finance-App-V29-Bank-Security-Help-Profile.apk Finance-App-V30-Second-Profile-Photo-Download.apk
+          git add Finance-App-V31-Second-Profile-Photo-Download.apk
           if git diff --cached --quiet; then
-            echo "Finance V30 root APK is already up to date."
+            echo "Finance V31 root APK is already up to date."
           else
-            git commit -m "Publish Finance V30 clean bank page and animated profile APK"
+            git commit -m "Publish Finance V31 clean bank page and animated profile APK"
             git push origin HEAD:main
           fi
