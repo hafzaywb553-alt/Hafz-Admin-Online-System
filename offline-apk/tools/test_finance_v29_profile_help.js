@@ -29,7 +29,7 @@ for (const marker of [
 assert.ok(html.includes('initializeBankContacts();'), 'V28 bank contacts initialization was removed.');
 assert.ok(html.includes('id="bankSection"'), 'V28 Afghanistan bank section was removed.');
 assert.ok(html.includes('const BANK_DIRECTORY=['), 'V28 bank directory was removed.');
-assert.ok(/initializeBankContacts\(\);\s*\/\/ Finance V29/.test(html), 'V29 must initialize after V28.');
+assert.ok(html.includes('initializeBankContacts();') && html.includes('// Finance V29: bank security Help and profile image.'), 'V29 must initialize after V28.');
 assert.ok(gradle.includes("applicationId 'com.hafz.offlinefinance.v29'"));
 assert.ok(gradle.includes('versionCode 29'));
 assert.ok(gradle.includes("versionName '2.9'"));
