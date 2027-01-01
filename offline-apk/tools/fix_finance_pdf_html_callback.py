@@ -131,7 +131,7 @@ replacement = r'''    private void shareFinancePdfHtml(String html, String title
                                 toast("د PDF جوړول یا شریکول ممکن نه شول: " + error.getMessage());
                             } finally {
                                 document.close();
-                                cleanupFinancePdfWebView(pdfView);
+                                cleanupFinancePdfWebView(pdfView, null);
                             }
                         });
                     }
@@ -141,7 +141,7 @@ replacement = r'''    private void shareFinancePdfHtml(String html, String title
             } catch (Exception error) {
                 toast("د PDF شریکول پیل نه شول: " + error.getMessage());
                 if (activePdfWebView != null) {
-                    cleanupFinancePdfWebView(activePdfWebView);
+                    cleanupFinancePdfWebView(activePdfWebView, null);
                 }
             }
         });
