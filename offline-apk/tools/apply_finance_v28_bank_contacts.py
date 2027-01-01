@@ -322,7 +322,12 @@ function initializeBankContacts(){
 '''
 html = replace_once(html, "function contactText(){", bank_js + "\nfunction contactText(){", "V28 bank directory JavaScript")
 # Initialize only once at page load; do not bind any bank field to local data storage.
-html = replace_once(html, "fillSelects();", "fillSelects();\ninitializeBankContacts();", "V28 bank contacts initializer")
+initializer_anchor = "fillSelects();"
+initializer_index = html.rfind(initializer_anchor)
+if initializer_index < 0:
+    raise SystemExit("Could not locate the final application initialization call.")
+html = html[:initializer_index] + initializer_anchor + "\\ninitializeBankContacts();" + html[initializer_index + len(initializer_anchor):]
+
 
 # Java navigation: add the fifth bankSection route.
 nav_anchor = '            else if (path.contains("contact")) section = "contactSection";'
