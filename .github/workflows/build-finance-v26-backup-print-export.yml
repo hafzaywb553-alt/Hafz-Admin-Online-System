@@ -162,7 +162,6 @@ jobs:
           script = source.split(marker, 1)[1].split("</script>", 1)[0]
           Path("/tmp/finance-v31-inline.js").write_text(script, encoding="utf-8")
           PY
-          nl -ba /tmp/finance-v31-inline.js | sed -n '1278,1290p'
           node --check /tmp/finance-v31-inline.js
 
       - name: Fetch the official app logo
@@ -237,7 +236,7 @@ jobs:
             Never send a PIN, password, OTP or card CVV. Bank channels and availability can change; verify the official bank contact before sharing account details.
             Android minimum: 6.0 (API 23). Universal APK: no ABI-specific native libraries.
             V31 preserves the first profile photo and all its V30 lighting and animation unchanged. It adds the newly supplied second photo as a separate card at the very end of Settings, with its own slow neon frame, rotating colored lights and golden/cyan sparkles. The second photo has a Download button that opens Android's Save As document picker.
-            Package: com.hafz.offlinefinance.v30; Version: 3.1 (31).
+            Package: com.hafz.offlinefinance.v31; Version: 3.1 (31).
             Compatibility note: V31 uses a new package ID because the previous debug signing key is not persistent. V30 remains installed separately; its saved local data is not automatically imported. Back up data before uninstalling V30.
             Signing: debug-signed. A persistent private release signing key is needed for future in-place updates.
           files: |
@@ -255,7 +254,7 @@ jobs:
           install -m 644 dist-apk/Finance-App-V31-Second-Profile-Photo-Download.apk Finance-App-V31-Second-Profile-Photo-Download.apk
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git rm -f --ignore-unmatch Finance-App-V25-Keyboard-Focus-Fix.apk Finance-App-V26-Backup-Print-Export.apk Finance-App-V27-A4-RTL-Screen-Export.apk Finance-App-V28-Afghanistan-Bank-Contacts.apk Finance-App-V29-Bank-Security-Help-Profile.apk Finance-App-V30-Second-Profile-Photo-Download.apk
+          git rm -f --ignore-unmatch Finance-App-V25-Keyboard-Focus-Fix.apk Finance-App-V26-Backup-Print-Export.apk Finance-App-V27-A4-RTL-Screen-Export.apk Finance-App-V28-Afghanistan-Bank-Contacts.apk Finance-App-V29-Bank-Security-Help-Profile.apk Finance-App-V30-Bank-Clean-Profile-Orbit.apk
           git add Finance-App-V31-Second-Profile-Photo-Download.apk
           if git diff --cached --quiet; then
             echo "Finance V31 root APK is already up to date."
