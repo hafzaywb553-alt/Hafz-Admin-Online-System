@@ -96,15 +96,15 @@ jobs:
           source = patch.read_text(encoding="utf-8")
           imp = "import android.print.PrintManager;"
           assert source.count(imp) == 1, "Android PrintManager import anchor changed"
-          source = source.replace(imp, imp + "\\nimport android.print.PageRange;", 1)
+          source = source.replace(imp, imp + "\nimport android.print.PageRange;", 1)
           source, layout_count = re.subn(
-              r"delegate\\.onLayout\\(oldAttributes, newAttributes, cancellationSignal,\\s*new LayoutResultCallback\\(\\)\\s*\\{.*?\\}, extras\\);",
+              r"delegate\.onLayout\(oldAttributes, newAttributes, cancellationSignal,\s*new LayoutResultCallback\(\)\s*\{.*?\}, extras\);",
               "delegate.onLayout(oldAttributes, newAttributes, cancellationSignal, callback, extras);",
               source, count=1, flags=re.S
           )
           assert layout_count == 1, "Android layout callback anchor changed"
           source, write_count = re.subn(
-              r"delegate\\.onWrite\\(pages, destination, cancellationSignal, new WriteResultCallback\\(\\)\\s*\\{.*?\\}\\);",
+              r"delegate\.onWrite\(pages, destination, cancellationSignal, new WriteResultCallback\(\)\s*\{.*?\}\);",
               "delegate.onWrite(pages, destination, cancellationSignal, callback);",
               source, count=1, flags=re.S
           )
