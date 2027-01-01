@@ -131,7 +131,7 @@ jobs:
         run: |
           set -euo pipefail
           echo "--- Generated Android MainActivity print region ---"
-          nl -ba offline-apk/app/src/main/java/com/hafz/offlinefinance/MainActivity.java | sed -n '850,920p'
+          nl -ba offline-apk/app/src/main/java/com/hafz/offlinefinance/MainActivity.java | sed -n '780,980p'
 
       - name: Check application JavaScript syntax
         run: |
