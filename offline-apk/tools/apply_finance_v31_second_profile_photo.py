@@ -35,7 +35,7 @@ safe_print_return = """ return [
   financeSectionTitle(sectionId),
   '</title><style>',
   css,
-  '\\\\n',
+  ' ',
   pageCss,
   '</style></head><body class="',
   bodyClass,
