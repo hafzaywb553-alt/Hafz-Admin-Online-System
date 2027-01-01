@@ -34,7 +34,7 @@ for (const marker of [
 ]) assert.ok(java.includes(marker), 'Missing native A4/RTL export feature: ' + marker);
 
 const pdfStart = java.indexOf('private void shareFinancePdfHtml(String html, String title)');
-const pdfEnd = java.indexOf('private void cleanupFinancePdfWebView(WebView view)', pdfStart);
+const pdfEnd = java.indexOf('private void cleanupFinancePdfWebView(', pdfStart);
 assert.ok(pdfStart >= 0 && pdfEnd > pdfStart, 'Native HTML PDF export method must be present.');
 const htmlPdfMethod = java.slice(pdfStart, pdfEnd);
 assert.ok(htmlPdfMethod.includes('new PdfDocument()'), 'HTML PDF export must use the native PDF renderer.');
