@@ -1,4 +1,5 @@
 from pathlib import Path
+import re
 
 java_path = (
     Path(__file__).resolve().parents[1]
@@ -7,12 +8,20 @@ java_path = (
 )
 source = java_path.read_text(encoding="utf-8")
 
-start_marker = "    private void shareFinancePdfHtml(String html, String title) {"
-end_marker = "\n    private void cleanupFinancePdfWebView("
-start = source.find(start_marker)
-end = source.find(end_marker, start)
-if start < 0 or end < 0:
-    raise SystemExit("Could not locate the generated HTML-to-PDF method.")
+start_match = re.search(
+    r"(?m)^[ \t]*private[ \t]+void[ \t]+shareFinancePdfHtml[ \t]*\(",
+    source,
+)
+end_match = re.search(
+    r"(?m)^[ \t]*private[ \t]+void[ \t]+cleanupFinancePdfWebView[ \t]*\(",
+    source,
+)
+if not start_match or not end_match or end_match.start() <= start_match.start():
+    raise SystemExit(
+        "Could not locate the generated HTML-to-PDF method: "
+        f"share={bool(start_match)}, cleanup={bool(end_match)}, "
+        f"sourceLength={len(source)}, path={java_path}"
+    )
 
 replacement = r'''    private void shareFinancePdfHtml(String html, String title) {
         if (html == null || html.length() > 5 * 1024 * 1024) {
@@ -131,17 +140,17 @@ replacement = r'''    private void shareFinancePdfHtml(String html, String title
                 if (activePdfWebView != null) cleanupFinancePdfWebView(activePdfWebView, null);
             }
         });
-    }'''
-source = source[:start] + replacement + source[end:]
+    }
+
+'''
+source = source[:start_match.start()] + replacement + source[end_match.start():]
 
 if "new PrintDocumentAdapter.LayoutResultCallback()" in source:
     raise SystemExit("Illegal LayoutResultCallback constructor remains.")
 if "new PrintDocumentAdapter.WriteResultCallback()" in source:
     raise SystemExit("Illegal WriteResultCallback constructor remains.")
-if "private void shareFinancePdfHtml(String html, String title)" not in source:
-    raise SystemExit("PDF HTML share method was not retained.")
 if "new PdfDocument()" not in source or "pdfView.draw(canvas)" not in source:
     raise SystemExit("The native A4 PDF renderer was not installed.")
 
 java_path.write_text(source, encoding="utf-8")
-print("PASS: HTML PDF export now renders the visible A4 page into a native PdfDocument and shares the PDF.")
+print("PASS: native A4 HTML PDF renderer installed; inaccessible callbacks removed.")
