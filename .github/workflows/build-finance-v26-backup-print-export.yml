@@ -1,12 +1,12 @@
-name: Build Finance V25 - Keyboard Focus Fix
+name: Build Finance V26 - Backup Print Excel PDF
 
 on:
   push:
     branches:
-      - finance-v25-keyboard-focus-fix-20261127
+      - main
     paths:
       - "offline-apk/**"
-      - ".github/workflows/build-finance-v25-keyboard-focus-fix.yml"
+      - ".github/workflows/build-finance-v26-backup-print-export.yml"
       - "FINANCE-V22-FOUR-SECTIONS-README.md"
   workflow_dispatch:
 
@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   build:
-    name: Build, test and publish Finance V25 APK
+    name: Build, test and publish Finance V26 APK
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -83,6 +83,18 @@ jobs:
       - name: Test keyboard resizing and focused fields across WebView modes
         run: node offline-apk/tools/test_finance_v25_keyboard_focus_fix.js
 
+      - name: Apply only requested V26 backup, restore, print, Excel and PDF features
+        shell: bash
+        run: |
+          set -euo pipefail
+          base64 --decode offline-apk/tools/add_finance_v26_backup_print_export.py.gz.b64 | gzip --decompress > offline-apk/tools/add_finance_v26_backup_print_export.py
+          python offline-apk/tools/add_finance_v26_backup_print_export.py
+          rm offline-apk/tools/add_finance_v26_backup_print_export.py
+
+      - name: Test V26 features and preserved sections
+        run: node offline-apk/tools/test_finance_v26_backup_print_export.js
+
+
 
       - name: Check application JavaScript syntax
         run: |
@@ -93,9 +105,9 @@ jobs:
           if marker not in source or "</script>" not in source:
               raise SystemExit("Inline application JavaScript is missing.")
           script = source.split(marker, 1)[1].split("</script>", 1)[0]
-          Path("/tmp/finance-v25-inline.js").write_text(script, encoding="utf-8")
+          Path("/tmp/finance-v26-inline.js").write_text(script, encoding="utf-8")
           PY
-          node --check /tmp/finance-v25-inline.js
+          node --check /tmp/finance-v26-inline.js
 
       - name: Fetch the official app logo
         run: |
@@ -131,7 +143,7 @@ jobs:
           test -s "$apk"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$apk"
           badging="$("$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$apk")"
-          printf '%s\n' "$badging" | grep "package: name='com.hafz.offlinefinance.v25' versionCode='25' versionName='2.5'"
+          printf '%s\n' "$badging" | grep "package: name='com.hafz.offlinefinance.v26' versionCode='26' versionName='2.6'"
           printf '%s\n' "$badging" | grep "sdkVersion:'23'"
           printf '%s\n' "$badging" | grep "targetSdkVersion:'35'"
           if unzip -Z1 "$apk" | grep -q '^lib/'; then
@@ -139,34 +151,55 @@ jobs:
             exit 1
           fi
           mkdir -p dist-apk
-          cp "$apk" dist-apk/Finance-App-V25-Keyboard-Focus-Fix.apk
-          sha256sum dist-apk/Finance-App-V25-Keyboard-Focus-Fix.apk
-          ls -lh dist-apk/Finance-App-V25-Keyboard-Focus-Fix.apk
+          cp "$apk" dist-apk/Finance-App-V26-Backup-Print-Export.apk
+          (cd dist-apk && sha256sum Finance-App-V26-Backup-Print-Export.apk > Finance-App-V26-Backup-Print-Export.apk.sha256)
+          unzip -tq dist-apk/Finance-App-V26-Backup-Print-Export.apk
+          ls -lh dist-apk/Finance-App-V26-Backup-Print-Export.apk dist-apk/Finance-App-V26-Backup-Print-Export.apk.sha256
 
       - name: Upload installable APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Finance-App-V25-Keyboard-Focus-Fix
-          path: dist-apk/Finance-App-V25-Keyboard-Focus-Fix.apk
+          name: Finance-App-V26-Backup-Print-Export
+          path: |
+            dist-apk/Finance-App-V26-Backup-Print-Export.apk
+            dist-apk/Finance-App-V26-Backup-Print-Export.apk.sha256
           if-no-files-found: error
           retention-days: 90
 
       - name: Publish direct APK download
-        if: github.event_name == 'push' && github.ref == 'refs/heads/finance-v25-keyboard-focus-fix-20261127'
+        if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: finance-v25-keyboard-focus-fix-20261127
-          name: Finance V25 - Keyboard Focus Fix
+          tag_name: finance-v26-backup-print-export-20270101
+          name: Finance V26 - Backup, Print, Excel and PDF
           body: |
-            Finance V25 is built from the verified V18 base plus the validated leave-calculator, Friday-exclusion, four-section, salary-table and settings repairs. It retains the original four-section finance system and calculations.
-            Android 6–14 uses the platform's actual adjustResize content window without subtracting IME height twice. Android 15+ resizes the WebView using system-bar and IME insets. Every editable field is scrolled into the visible viewport, with and without VisualViewport support. Existing Settings Help interactions remain in place.
-            The original four sections, military salary and allowance tables, Friday-excluded leave calculator, Solar/Lunar/Gregorian calendars, contacts, settings and local offline storage behavior are retained.
-            Automated checks verify the salary/allowance table hash, application regressions and the Help modal controller actions.
+            Finance V26 adds only the requested offline tools: JSON backup and restore, Android print, per-section Excel (.xlsx) download, PDF and Excel sharing, and inline SVG icons beside each feature.
+            The original four sections, salary and allowance tables, date conversion, leave calculator, keyboard handling, Settings Help, language/theme options and local offline storage remain in place.
+            Backup is saved to a user-selected location and can be restored from a JSON file. Restore replaces current local Finance data after confirmation; keep a copy of current data first.
             Android minimum: 6.0 (API 23). Universal APK: no ABI-specific native libraries.
-            Package: com.hafz.offlinefinance.v25
-            Version: 2.5 (25). A separate package ID is used because the previous V24 debug-signing private key is not available. Keep V24 installed as a data backup; its local records are not automatically transferred to V25.
-            Signing: this APK is debug-signed. A persistent private release signing key is required before future updates can replace this installation in place.
-          files: dist-apk/Finance-App-V25-Keyboard-Focus-Fix.apk
+            Package: com.hafz.offlinefinance.v26; Version: 2.6 (26).
+            Compatibility note: V26 has a new package ID because V25 used a temporary debug signing key. V25 remains installed separately; its existing local data is not automatically imported into V26. Do not uninstall V25 if you still need its saved records.
+            Signing: debug-signed. A persistent private release signing key is needed for future in-place updates.
+          files: |
+            dist-apk/Finance-App-V26-Backup-Print-Export.apk
+            dist-apk/Finance-App-V26-Backup-Print-Export.apk.sha256
           make_latest: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish V26 as the current root APK and retire the V25 root copy
+        if: github.ref == 'refs/heads/main'
+        shell: bash
+        run: |
+          set -euo pipefail
+          install -m 644 dist-apk/Finance-App-V26-Backup-Print-Export.apk Finance-App-V26-Backup-Print-Export.apk
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -f --ignore-unmatch Finance-App-V25-Keyboard-Focus-Fix.apk
+          git add Finance-App-V26-Backup-Print-Export.apk
+          if git diff --cached --quiet; then
+            echo "Finance V26 root APK is already up to date."
+          else
+            git commit -m "Publish Finance V26 backup and export APK"
+            git push origin HEAD:main
+          fi

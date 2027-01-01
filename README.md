@@ -20,18 +20,18 @@
 
 **ډول:** بشپړ آفلاین
 
-- APK: `Finance-App-V25-Keyboard-Focus-Fix.apk`
+- APK: `Finance-App-V26-Backup-Print-Export.apk`
 - د Android او HTML/JavaScript سرچینه: `offline-apk/`
 - Native Android: `offline-apk/app/src/main/java/com/hafz/offlinefinance/MainActivity.java`
 - د معاشونو، نېټو، محلي ذخیرې او تنظیماتو سرچینه: `offline-apk/app/src/main/assets/`
 - د V25 اصلاحات او اتومات ازموینې: `offline-apk/tools/`
-- د جوړولو Workflow: `.github/workflows/build-finance-v25-keyboard-focus-fix.yml`
-- د مستقیم فایل شریکولو Workflow: `.github/workflows/publish-finance-apk.yml`
+- د جوړولو Workflow: `.github/workflows/build-finance-v26-backup-print-export.yml`
+- د مستقیم فایل شریکولو Workflow: `.github/workflows/build-finance-v26-backup-print-export.yml`
 
-**V25 مشخصات:** Package `com.hafz.offlinefinance.v25`، Version `2.5`، Version Code `25`، لږ تر لږه Android `6.0 / API 23`.
+**V26 مشخصات:** Package `com.hafz.offlinefinance.v26`، Version `2.6`، Version Code `26`، لږ تر لږه Android `6.0 / API 23`.
 
 APK SHA-256:
-`7ac6cf62799fe51616c721e08710360e00afbc389c737a1817d268dfa6c1340d`
+`د V26 نوی SHA-256 د GitHub Release سره د checksum فایل په بڼه خپرېږي`
 
 ## د دوو اپلیکیشنونو د جلا ساتلو اصول
 
@@ -39,3 +39,14 @@ APK SHA-256:
 - د مالي مدیریت اپلیکیشن آفلاین دی؛ محلي معلومات یې له Firebase سره نه ګډېږي.
 - د Firebase Hosting تنظیم د دواړو APK فایلونو او د `offline-apk/` د سرچینو فولډر د آنلاین وېب‌پاڼې له خپرولو څخه مستثنا کوي.
 - په Repository کې د نصب وړ APK فایلونه یوازې همدا دوه دي.
+
+
+### د V26 غوښتل شوي آفلاین امکانات
+
+- د محلي معلوماتو JSON بیک‌اپ جوړول او د فایل له لارې بېرته راګرځول.
+- د هرې اصلي برخې چاپ د Android Print خدمت له لارې.
+- د هرې برخې معلومات په اصلي XLSX بڼه خوندي کول.
+- د هرې برخې PDF او XLSX فایلونه له نورو سره شریکول.
+- د نویو امکاناتو ترڅنګ آفلاین SVG آیکنونه.
+
+**د معلوماتو د انتقال یادونه:** V26 د V25 څخه جلا Android package لري، ځکه د پخواني debug signing key شتون نه لري. د V25 محلي معلومات په اتومات ډول V26 ته نه انتقالېږي. V25 مه حذفوئ تر څو چې پخواني ثبتونه مو ورته اړتیا ولري.
