@@ -1,4 +1,4 @@
-name: One-time V25 repository cleanup
+name: One-time V25 branch cleanup
 
 on:
   push:
@@ -10,15 +10,21 @@ permissions:
   contents: write
 
 jobs:
-  cleanup-orphan-release:
+  cleanup:
     runs-on: ubuntu-latest
     steps:
-      - name: Remove the orphaned V18 release record
+      - name: Keep only main
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
         shell: bash
         run: |
           set -euo pipefail
-          gh api --method DELETE "repos/${REPOSITORY}/releases/441245219"
-          echo "Removed the orphaned V18 release record. The V25 release is untouched."
+          mapfile -t branches < <(gh api --paginate "repos/${REPOSITORY}/branches?per_page=100" --jq '.[].name')
+          for branch in "${branches[@]}"; do
+            if [[ "$branch" != "main" ]]; then
+              echo "Deleting non-main branch: $branch"
+              gh api --method DELETE "repos/${REPOSITORY}/git/refs/heads/$branch"
+            fi
+          done
+          echo "Only main is retained."
