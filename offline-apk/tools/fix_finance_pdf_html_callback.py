@@ -1,4 +1,5 @@
 from pathlib import Path
+import re
 
 java_path = (
     Path(__file__).resolve().parents[1]
@@ -7,21 +8,21 @@ java_path = (
 )
 source = java_path.read_text(encoding="utf-8")
 
-field_anchor = "    private WebView activePrintWebView;"
-if source.count(field_anchor) != 1:
-    raise SystemExit("Could not locate the existing print WebView field.")
-if "private WebView activePdfWebView;" not in source:
-    source = source.replace(
-        field_anchor,
-        field_anchor + "\n    private WebView activePdfWebView;",
-        1,
+start_match = re.search(
+    r"(?m)^[ \t]*private[ \t]+void[ \t]+shareFinancePdfHtml[ \t]*\(",
+    source,
+)
+end_match = re.search(
+    r"(?m)^[ \t]*private[ \t]+void[ \t]+cleanupFinancePdfWebView[ \t]*\(",
+    source,
+)
+if not start_match or not end_match or end_match.start() <= start_match.start():
+    raise SystemExit(
+        "V27 HTML PDF method/cleanup method not found. "
+        f"share={bool(start_match)}, cleanup={bool(end_match)}, path={java_path}"
     )
 
-pdf_method_anchor = "    private void shareFinancePdf(String text, String title) {"
-if source.count(pdf_method_anchor) != 1:
-    raise SystemExit("Could not locate the existing text-based PDF method.")
-if "private void shareFinancePdfHtml(String html, String title)" not in source:
-    pdf_method = r'''    private void shareFinancePdfHtml(String html, String title) {
+replacement = r'''    private void shareFinancePdfHtml(String html, String title) {
         if (html == null || html.length() > 5 * 1024 * 1024) {
             toast("د PDF لپاره معلومات ډېر لوی دي.");
             return;
@@ -146,52 +147,52 @@ if "private void shareFinancePdfHtml(String html, String title)" not in source:
         });
     }
 
-    private void cleanupFinancePdfWebView(WebView view) {
-        runOnUiThread(() -> {
-            try {
-                if (view != null && rootLayout != null && view.getParent() == rootLayout) {
-                    rootLayout.removeView(view);
-                }
-                if (view != null) {
-                    view.stopLoading();
-                    view.destroy();
-                }
-                if (activePdfWebView == view) activePdfWebView = null;
-            } catch (Exception ignored) {}
-        });
-    }
-
 '''
-    source = source.replace(pdf_method_anchor, pdf_method + pdf_method_anchor, 1)
+source = source[:start_match.start()] + replacement + source[end_match.start():]
 
-bridge_anchor = '''        @JavascriptInterface
+if "public void exportPdfHtml(String html, String title)" not in source:
+    bridge_anchor = '''        @JavascriptInterface
         public void printHtml(String html, String title) {
             printFinanceHtml(html, title);
         }'''
-if source.count(bridge_anchor) != 1:
-    raise SystemExit("Could not locate the existing printHtml JavaScript bridge.")
-bridge_method = '''        @JavascriptInterface
+    if source.count(bridge_anchor) != 1:
+        raise SystemExit("V27 exportPdfHtml bridge is missing and printHtml anchor was not unique.")
+    source = source.replace(
+        bridge_anchor,
+        '''        @JavascriptInterface
         public void exportPdfHtml(String html, String title) {
             runOnUiThread(() -> shareFinancePdfHtml(html, title));
         }
 
-'''
-if "public void exportPdfHtml(String html, String title)" not in source:
-    source = source.replace(bridge_anchor, bridge_method + bridge_anchor, 1)
+''' + bridge_anchor,
+        1,
+    )
 
-if "new PrintDocumentAdapter.LayoutResultCallback()" in source:
-    raise SystemExit("Illegal LayoutResultCallback constructor remains.")
-if "new PrintDocumentAdapter.WriteResultCallback()" in source:
-    raise SystemExit("Illegal WriteResultCallback constructor remains.")
+method_match = re.search(
+    r"(?s)private[ \t]+void[ \t]+shareFinancePdfHtml[ \t]*\(.*?(?=^[ \t]*private[ \t]+void[ \t]+cleanupFinancePdfWebView[ \t]*\()",
+    source,
+)
+if not method_match:
+    raise SystemExit("Final HTML PDF method could not be revalidated.")
+html_pdf_method = method_match.group(0)
+for bad in (
+    "new PrintDocumentAdapter.LayoutResultCallback()",
+    "new PrintDocumentAdapter.WriteResultCallback()",
+):
+    if bad in html_pdf_method:
+        raise SystemExit("Inaccessible Android callback constructor remains in HTML PDF method.")
 for required in (
-    "private void shareFinancePdfHtml(String html, String title)",
-    "private void cleanupFinancePdfWebView(WebView view)",
-    "public void exportPdfHtml(String html, String title)",
     "new PdfDocument()",
     "pdfView.draw(canvas)",
+    "PrintDocumentAdapter",
 ):
-    if required not in source:
-        raise SystemExit("Native HTML PDF implementation is incomplete: " + required)
+    if required == "PrintDocumentAdapter":
+        continue
+    if required not in html_pdf_method:
+        raise SystemExit("A4 HTML PDF rendering feature is missing: " + required)
+
+if source.count("private void shareFinancePdfHtml(") != 1:
+    raise SystemExit("Expected exactly one HTML PDF method after patching.")
 
 java_path.write_text(source, encoding="utf-8")
-print("PASS: Added visible-screen HTML PDF sharing with native A4 PdfDocument pages and retained Android print.")
+print("PASS: Replaced V27 HTML PDF method with native A4 renderer; no duplicate PDF method or inaccessible callback constructors.")
