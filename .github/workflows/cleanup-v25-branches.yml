@@ -1,5 +1,4 @@
 name: One-time V25 repository cleanup
-# Triggered by a merge to main after the V25-only source tree is installed.
 
 on:
   push:
@@ -11,34 +10,15 @@ permissions:
   contents: write
 
 jobs:
-  cleanup:
+  cleanup-orphan-release:
     runs-on: ubuntu-latest
     steps:
-      - name: Remove every non-main branch and old release/tag
+      - name: Remove the orphaned V18 release record
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
         shell: bash
         run: |
           set -euo pipefail
-          echo "Preserving only the main branch and the V25 release."
-          mapfile -t branches < <(gh api --paginate "repos/${REPOSITORY}/branches?per_page=100" --jq '.[].name')
-          for branch in "${branches[@]}"; do
-            if [[ "$branch" != "main" ]]; then
-              echo "Deleting branch: $branch"
-              gh api --method DELETE "repos/${REPOSITORY}/git/refs/heads/$branch"
-            fi
-          done
-          mapfile -t tags < <(gh api --paginate "repos/${REPOSITORY}/git/matching-refs/tags" --jq '.[].ref')
-          for ref in "${tags[@]}"; do
-            tag="${ref#refs/tags/}"
-            if [[ "$tag" != "finance-v25-keyboard-focus-fix-20261127" ]]; then
-              echo "Deleting old tag: $tag"
-              if gh release view "$tag" --repo "$REPOSITORY" >/dev/null 2>&1; then
-                gh release delete "$tag" --cleanup-tag --yes --repo "$REPOSITORY"
-              else
-                gh api --method DELETE "repos/${REPOSITORY}/git/refs/$ref"
-              fi
-            fi
-          done
-          echo "Cleanup completed."
+          gh api --method DELETE "repos/${REPOSITORY}/releases/441245219"
+          echo "Removed the orphaned V18 release record. The V25 release is untouched."
