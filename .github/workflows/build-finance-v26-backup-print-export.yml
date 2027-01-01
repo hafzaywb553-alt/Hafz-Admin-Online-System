@@ -88,33 +88,29 @@ jobs:
         run: |
           set -euo pipefail
           base64 --decode offline-apk/tools/add_finance_v26_backup_print_export.py.gz.b64 | gzip --decompress > offline-apk/tools/add_finance_v26_backup_print_export.py
-          # Patch Android Print callbacks in the generated native source before compilation.
+          # Patch the Android print callbacks by structural pattern, independent of whitespace.
           python - <<'PY'
           from pathlib import Path
+          import re
           patch = Path("offline-apk/tools/add_finance_v26_backup_print_export.py")
           source = patch.read_text(encoding="utf-8")
           imp = "import android.print.PrintManager;"
           assert source.count(imp) == 1, "Android PrintManager import anchor changed"
           source = source.replace(imp, imp + "\\nimport android.print.PageRange;", 1)
-          old_layout = """                                    delegate.onLayout(oldAttributes, newAttributes, cancellationSignal,
-                                        new LayoutResultCallback() {
-                                            @Override public void onLayoutFinished(PrintDocumentInfo info, boolean changed) { callback.onLayoutFinished(info, changed); }
-                                            @Override public void onLayoutFailed(CharSequence error) { callback.onLayoutFailed(error); }
-                                            @Override public void onLayoutCancelled() { callback.onLayoutCancelled(); }
-                                        }, extras);"""
-          new_layout = """                                    delegate.onLayout(oldAttributes, newAttributes, cancellationSignal, callback, extras);"""
-          assert source.count(old_layout) == 1, "Android layout callback anchor changed"
-          source = source.replace(old_layout, new_layout, 1)
-          old_write = """                                    delegate.onWrite(pages, destination, cancellationSignal, new WriteResultCallback() {
-                                        @Override public void onWriteFinished(PageRange[] writtenPages) { callback.onWriteFinished(writtenPages); }
-                                        @Override public void onWriteFailed(CharSequence error) { callback.onWriteFailed(error); }
-                                        @Override public void onWriteCancelled() { callback.onWriteCancelled(); }
-                                    });"""
-          new_write = """                                    delegate.onWrite(pages, destination, cancellationSignal, callback);"""
-          assert source.count(old_write) == 1, "Android write callback anchor changed"
-          source = source.replace(old_write, new_write, 1)
+          source, layout_count = re.subn(
+              r"delegate\\.onLayout\\(oldAttributes, newAttributes, cancellationSignal,\\s*new LayoutResultCallback\\(\\)\\s*\\{.*?\\}, extras\\);",
+              "delegate.onLayout(oldAttributes, newAttributes, cancellationSignal, callback, extras);",
+              source, count=1, flags=re.S
+          )
+          assert layout_count == 1, "Android layout callback anchor changed"
+          source, write_count = re.subn(
+              r"delegate\\.onWrite\\(pages, destination, cancellationSignal, new WriteResultCallback\\(\\)\\s*\\{.*?\\}\\);",
+              "delegate.onWrite(pages, destination, cancellationSignal, callback);",
+              source, count=1, flags=re.S
+          )
+          assert write_count == 1, "Android write callback anchor changed"
           patch.write_text(source, encoding="utf-8")
-          print("PASS: Android Print callback constructors handled by delegating framework callbacks.")
+          print("PASS: Android Print callbacks delegated correctly.")
           PY
           python offline-apk/tools/add_finance_v26_backup_print_export.py
           rm offline-apk/tools/add_finance_v26_backup_print_export.py
