@@ -39,7 +39,7 @@ profile_css = r"""
 }
 .bank-security-help-trigger{cursor:pointer}
 """
-html = replace_once(html, "</style>", profile_css + "\n</style>", "V29 profile CSS")
+style_end = html.rfind("</style>")\nif style_end < 0:\n    raise SystemExit("Could not locate a stylesheet for the V29 profile card.")\nhtml = html[:style_end] + profile_css + "\n" + html[style_end:]
 
 v29_js = r"""
 // Finance V29: bank security Help and profile image.
