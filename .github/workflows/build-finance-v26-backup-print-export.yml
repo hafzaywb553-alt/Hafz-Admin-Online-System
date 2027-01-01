@@ -228,7 +228,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Publish V27 as the current root APK and retire the V26 root copy
+      - name: Publish V28 as the current root APK and retire older root copies
         if: github.ref == 'refs/heads/main'
         shell: bash
         run: |
@@ -239,7 +239,7 @@ jobs:
           git rm -f --ignore-unmatch Finance-App-V25-Keyboard-Focus-Fix.apk Finance-App-V26-Backup-Print-Export.apk Finance-App-V27-A4-RTL-Screen-Export.apk
           git add Finance-App-V28-Afghanistan-Bank-Contacts.apk
           if git diff --cached --quiet; then
-            echo "Finance V27 root APK is already up to date."
+            echo "Finance V28 root APK is already up to date."
           else
             git commit -m "Publish Finance V28 Afghanistan bank contact center APK"
             git push origin HEAD:main
