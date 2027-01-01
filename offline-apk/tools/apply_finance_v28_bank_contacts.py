@@ -326,8 +326,8 @@ html = replace_once(html, "fillSelects();", "fillSelects();\ninitializeBankConta
 
 # Java navigation: add the fifth bankSection route.
 nav_anchor = '            else if (path.contains("contact")) section = "contactSection";'
-html = replace_once(
-    html,
+java = replace_once(
+    java,
     nav_anchor,
     nav_anchor + '\n            else if (path.contains("banks")) section = "bankSection";',
     "V28 native bank navigation route",
