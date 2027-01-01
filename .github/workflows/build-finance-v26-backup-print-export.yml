@@ -1,4 +1,4 @@
-name: Build Finance V30 - Bank Security Help and Profile
+name: Build Finance V30 - Clean Bank Page and Animated Profile
 
 on:
   push:
@@ -192,7 +192,7 @@ jobs:
           test -s "$apk"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$apk"
           badging="$("$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$apk")"
-          printf '%s\n' "$badging" | grep "package: name='com.hafz.offlinefinance.v30' versionCode='29' versionName='2.9'"
+          printf '%s\n' "$badging" | grep "package: name='com.hafz.offlinefinance.v30' versionCode='30' versionName='3.0'"
           printf '%s\n' "$badging" | grep "sdkVersion:'23'"
           printf '%s\n' "$badging" | grep "targetSdkVersion:'35'"
           if unzip -Z1 "$apk" | grep -q '^lib/'; then
@@ -219,7 +219,7 @@ jobs:
         if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: finance-v29-bank-clean-profile-orbit-20270101
+          tag_name: finance-v30-bank-clean-profile-orbit-20270101
           name: Finance V30 - Bank Security Help and Profile
           body: |
             Finance V30 preserves the existing offline finance tools and adds a fifth tab, “Bank Contacts”, immediately after “Contact”.
@@ -229,9 +229,9 @@ jobs:
             Print and PDF retain the same visible A4 portrait RTL screen export; Excel retains A4/RTL/right-aligned visible-screen export. Backup and restore, salary tables, date conversion, leave calculator, keyboard and Settings Help remain.
             Never send a PIN, password, OTP or card CVV. Bank channels and availability can change; verify the official bank contact before sharing account details.
             Android minimum: 6.0 (API 23). Universal APK: no ABI-specific native libraries.
-            V30 adds the bank security warning to the original Settings Help modal and displays the user-provided profile photo below the print/files toolbar.
-            Package: com.hafz.offlinefinance.v30; Version: 2.9 (29).
-            Compatibility note: V30 uses a new package ID because the previous debug signing key is not persistent. V28 remains installed separately; its saved local data is not automatically imported. Back up data before uninstalling V28.
+            V30 removes the full security notice from the Bank Contacts page, keeps the security Help topic in Settings, and adds softly rotating colored rings and orbiting golden particles around the supplied profile photo below the print/files toolbar.
+            Package: com.hafz.offlinefinance.v30; Version: 3.0 (30).
+            Compatibility note: V30 uses a new package ID because the previous debug signing key is not persistent. V29 remains installed separately; its saved local data is not automatically imported. Back up data before uninstalling V29.
             Signing: debug-signed. A persistent private release signing key is needed for future in-place updates.
           files: |
             dist-apk/Finance-App-V30-Bank-Clean-Profile-Orbit.apk
@@ -248,11 +248,11 @@ jobs:
           install -m 644 dist-apk/Finance-App-V30-Bank-Clean-Profile-Orbit.apk Finance-App-V30-Bank-Clean-Profile-Orbit.apk
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git rm -f --ignore-unmatch Finance-App-V25-Keyboard-Focus-Fix.apk Finance-App-V26-Backup-Print-Export.apk Finance-App-V27-A4-RTL-Screen-Export.apk Finance-App-V28-Afghanistan-Bank-Contacts.apk
+          git rm -f --ignore-unmatch Finance-App-V25-Keyboard-Focus-Fix.apk Finance-App-V26-Backup-Print-Export.apk Finance-App-V27-A4-RTL-Screen-Export.apk Finance-App-V28-Afghanistan-Bank-Contacts.apk Finance-App-V29-Bank-Security-Help-Profile.apk
           git add Finance-App-V30-Bank-Clean-Profile-Orbit.apk
           if git diff --cached --quiet; then
             echo "Finance V30 root APK is already up to date."
           else
-            git commit -m "Publish Finance V30 bank security Help and profile APK"
+            git commit -m "Publish Finance V30 clean bank page and animated profile APK"
             git push origin HEAD:main
           fi
