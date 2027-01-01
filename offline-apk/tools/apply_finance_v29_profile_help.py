@@ -39,7 +39,7 @@ profile_css = r"""
 }
 .bank-security-help-trigger{cursor:pointer}
 """
-style_end = html.rfind("</style>")
+style_end = html.find("</style>")
 if style_end < 0:
     raise SystemExit("Could not locate a stylesheet for the V29 profile card.")
 html = html[:style_end] + profile_css + "\n" + html[style_end:]
