@@ -20,18 +20,18 @@
 
 **ډول:** بشپړ آفلاین
 
-- APK: `Finance-App-V26-Backup-Print-Export.apk`
+- APK: `Finance-App-V27-A4-RTL-Screen-Export.apk`
 - د Android او HTML/JavaScript سرچینه: `offline-apk/`
 - Native Android: `offline-apk/app/src/main/java/com/hafz/offlinefinance/MainActivity.java`
 - د معاشونو، نېټو، محلي ذخیرې او تنظیماتو سرچینه: `offline-apk/app/src/main/assets/`
-- د V25 اصلاحات او اتومات ازموینې: `offline-apk/tools/`
+- د V26 اصلاحات او اتومات ازموینې: `offline-apk/tools/`
 - د جوړولو Workflow: `.github/workflows/build-finance-v26-backup-print-export.yml`
 - د مستقیم فایل شریکولو Workflow: `.github/workflows/build-finance-v26-backup-print-export.yml`
 
-**V26 مشخصات:** Package `com.hafz.offlinefinance.v26`، Version `2.6`، Version Code `26`، لږ تر لږه Android `6.0 / API 23`.
+**V27 مشخصات:** Package `com.hafz.offlinefinance.v27`، Version `2.7`، Version Code `27`، لږ تر لږه Android `6.0 / API 23`.
 
 APK SHA-256:
-`د V26 نوی SHA-256 د GitHub Release سره د checksum فایل په بڼه خپرېږي`
+`د V27 نوی SHA-256 د GitHub Release سره د checksum فایل په بڼه خپرېږي`
 
 ## د دوو اپلیکیشنونو د جلا ساتلو اصول
 
@@ -41,7 +41,7 @@ APK SHA-256:
 - په Repository کې د نصب وړ APK فایلونه یوازې همدا دوه دي.
 
 
-### د V26 غوښتل شوي آفلاین امکانات
+### د V27 غوښتل شوي آفلاین امکانات
 
 - د محلي معلوماتو JSON بیک‌اپ جوړول او د فایل له لارې بېرته راګرځول.
 - د هرې اصلي برخې چاپ د Android Print خدمت له لارې.
@@ -49,4 +49,11 @@ APK SHA-256:
 - د هرې برخې PDF او XLSX فایلونه له نورو سره شریکول.
 - د نویو امکاناتو ترڅنګ آفلاین SVG آیکنونه.
 
-**د معلوماتو د انتقال یادونه:** V26 د V25 څخه جلا Android package لري، ځکه د پخواني debug signing key شتون نه لري. د V25 محلي معلومات په اتومات ډول V26 ته نه انتقالېږي. V25 مه حذفوئ تر څو چې پخواني ثبتونه مو ورته اړتیا ولري.
+**د معلوماتو د انتقال یادونه:** V27 د V25 څخه جلا Android package لري، ځکه د پخواني debug signing key شتون نه لري. د V26 محلي معلومات په اتومات ډول V27 ته نه انتقالېږي. V26 مه حذفوئ تر څو چې پخواني ثبتونه مو ورته اړتیا ولري.
+
+
+### د V27 د پاڼې او صادرولو معیارونه
+
+- چاپ او PDF: تل A4 عمودي، ښي‌څخه‌چپ او ښي‌برابر؛ د هماغې ښکاره برخې د سکرین بڼه او رنګونه ساتي.
+- Excel: یوازې ښکاره معلومات د سکرین په ترتیب اخلي؛ RTL، ښي‌برابر حجرې او A4 عمودي Page Setup لري.
+- پټې برخې، د صادرولو تڼۍ، اضافي وخت/نېټې او د سکرین نه ښکاره معلومات نه ورزیاتېږي.
