@@ -49,7 +49,7 @@ safe_print = r'''function financePrintHTML(sectionId){
   });
   field.replaceWith(value);
  });
- const css=Array.from(document.querySelectorAll('style')).map(style=>style.textContent).join('\n');
+ const css=Array.from(document.querySelectorAll('style')).map(style=>style.textContent).join(' ');
  const pageCss='@page{size:A4 portrait;margin:12mm}html,body{width:720px!important;max-width:100%!important;margin:0 auto!important;padding:0!important;direction:rtl!important;text-align:right!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}body{background:var(--bg)!important;color:var(--text)!important;font-family:Tahoma,Arial,sans-serif!important}.main{width:100%!important;max-width:100%!important;padding:9px!important;margin:0 auto!important}.grid,.contact-grid{grid-template-columns:minmax(0,1fr)!important}.kpis{grid-template-columns:minmax(0,1fr)!important}.card{box-shadow:none!important;break-inside:auto!important}*{text-align:right!important}input,select,textarea,.finance-print-value{direction:rtl!important;text-align:right!important}.finance-print-value{display:block!important;white-space:pre-wrap;min-width:0}';
  const bodyClass=String(document.body.className||'').replace(/[^A-Za-z0-9 _-]/g,'');
  return [
