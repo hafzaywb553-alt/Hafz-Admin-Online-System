@@ -51,7 +51,8 @@ old_profile_css = r"""
 .bank-security-help-trigger{cursor:pointer}
 """
 new_profile_css = r"""
-/* Finance V30: softly animated colored halo and orbiting golden particles. */
+/* Finance V30: clean bank page and animated profile orbit. */
+/* Softly animated colored halo and orbiting golden particles. */
 .finance-profile-card{
   position:relative;isolation:isolate;
   display:flex;justify-content:center;align-items:center;
