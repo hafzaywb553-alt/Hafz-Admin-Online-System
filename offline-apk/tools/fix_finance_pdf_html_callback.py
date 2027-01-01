@@ -1,5 +1,4 @@
 from pathlib import Path
-import re
 
 java_path = (
     Path(__file__).resolve().parents[1]
@@ -8,30 +7,21 @@ java_path = (
 )
 source = java_path.read_text(encoding="utf-8")
 
-start_match = re.search(
-    r"(?m)^[ \t]*private[ \t]+void[ \t]+shareFinancePdfHtml[ \t]*\(",
-    source,
-)
-end_match = re.search(
-    r"(?m)^[ \t]*private[ \t]+void[ \t]+cleanupFinancePdfWebView[ \t]*\(",
-    source,
-)
-if not start_match or not end_match or end_match.start() <= start_match.start():
-    print("PDF-related generated Java declarations and references:")
-    lines = source.splitlines()
-    for needle in ("rootLayout", "activePrintWebView", "printFinanceHtml", "shareFinancePdf", "exportPdf", "class NativeBridge"):
-        hits = [i for i, line in enumerate(lines) if needle.lower() in line.lower()]
-        for hit in hits[:2]:
-            print(f"--- {needle} around line {hit + 1} ---")
-            for index in range(max(0, hit - 5), min(len(lines), hit + 45)):
-                print(f"{index + 1}: {lines[index][:240]}")
-    raise SystemExit(
-        "Could not locate the generated HTML-to-PDF method: "
-        f"share={bool(start_match)}, cleanup={bool(end_match)}, "
-        f"sourceLength={len(source)}, path={java_path}"
+field_anchor = "    private WebView activePrintWebView;"
+if source.count(field_anchor) != 1:
+    raise SystemExit("Could not locate the existing print WebView field.")
+if "private WebView activePdfWebView;" not in source:
+    source = source.replace(
+        field_anchor,
+        field_anchor + "\n    private WebView activePdfWebView;",
+        1,
     )
 
-replacement = r'''    private void shareFinancePdfHtml(String html, String title) {
+pdf_method_anchor = "    private void shareFinancePdf(String text, String title) {"
+if source.count(pdf_method_anchor) != 1:
+    raise SystemExit("Could not locate the existing text-based PDF method.")
+if "private void shareFinancePdfHtml(String html, String title)" not in source:
+    pdf_method = r'''    private void shareFinancePdfHtml(String html, String title) {
         if (html == null || html.length() > 5 * 1024 * 1024) {
             toast("د PDF لپاره معلومات ډېر لوی دي.");
             return;
@@ -45,7 +35,10 @@ replacement = r'''    private void shareFinancePdfHtml(String html, String title
             final int viewPageHeight = 1123;
             try {
                 if (activePdfWebView != null) {
-                    if (activePdfWebView.getParent() == rootLayout) rootLayout.removeView(activePdfWebView);
+                    if (activePdfWebView.getParent() == rootLayout) {
+                        rootLayout.removeView(activePdfWebView);
+                    }
+                    activePdfWebView.stopLoading();
                     activePdfWebView.destroy();
                     activePdfWebView = null;
                 }
@@ -124,6 +117,7 @@ replacement = r'''    private void shareFinancePdfHtml(String html, String title
                                 if (bytes.length > 20 * 1024 * 1024) {
                                     throw new IOException("PDF is too large.");
                                 }
+
                                 String fileTitle = title == null || title.trim().isEmpty()
                                     ? "Finance-Report" : title;
                                 shareFinanceBytes(
@@ -136,7 +130,7 @@ replacement = r'''    private void shareFinancePdfHtml(String html, String title
                                 toast("د PDF جوړول یا شریکول ممکن نه شول: " + error.getMessage());
                             } finally {
                                 document.close();
-                                cleanupFinancePdfWebView(pdfView, null);
+                                cleanupFinancePdfWebView(pdfView);
                             }
                         });
                     }
@@ -145,20 +139,59 @@ replacement = r'''    private void shareFinancePdfHtml(String html, String title
                 pdfView.loadDataWithBaseURL(null, html, "text/html", "UTF-8", null);
             } catch (Exception error) {
                 toast("د PDF شریکول پیل نه شول: " + error.getMessage());
-                if (activePdfWebView != null) cleanupFinancePdfWebView(activePdfWebView, null);
+                if (activePdfWebView != null) {
+                    cleanupFinancePdfWebView(activePdfWebView);
+                }
             }
         });
     }
 
+    private void cleanupFinancePdfWebView(WebView view) {
+        runOnUiThread(() -> {
+            try {
+                if (view != null && rootLayout != null && view.getParent() == rootLayout) {
+                    rootLayout.removeView(view);
+                }
+                if (view != null) {
+                    view.stopLoading();
+                    view.destroy();
+                }
+                if (activePdfWebView == view) activePdfWebView = null;
+            } catch (Exception ignored) {}
+        });
+    }
+
 '''
-source = source[:start_match.start()] + replacement + source[end_match.start():]
+    source = source.replace(pdf_method_anchor, pdf_method + pdf_method_anchor, 1)
+
+bridge_anchor = '''        @JavascriptInterface
+        public void printHtml(String html, String title) {
+            printFinanceHtml(html, title);
+        }'''
+if source.count(bridge_anchor) != 1:
+    raise SystemExit("Could not locate the existing printHtml JavaScript bridge.")
+bridge_method = '''        @JavascriptInterface
+        public void exportPdfHtml(String html, String title) {
+            runOnUiThread(() -> shareFinancePdfHtml(html, title));
+        }
+
+'''
+if "public void exportPdfHtml(String html, String title)" not in source:
+    source = source.replace(bridge_anchor, bridge_method + bridge_anchor, 1)
 
 if "new PrintDocumentAdapter.LayoutResultCallback()" in source:
     raise SystemExit("Illegal LayoutResultCallback constructor remains.")
 if "new PrintDocumentAdapter.WriteResultCallback()" in source:
     raise SystemExit("Illegal WriteResultCallback constructor remains.")
-if "new PdfDocument()" not in source or "pdfView.draw(canvas)" not in source:
-    raise SystemExit("The native A4 PDF renderer was not installed.")
+for required in (
+    "private void shareFinancePdfHtml(String html, String title)",
+    "private void cleanupFinancePdfWebView(WebView view)",
+    "public void exportPdfHtml(String html, String title)",
+    "new PdfDocument()",
+    "pdfView.draw(canvas)",
+):
+    if required not in source:
+        raise SystemExit("Native HTML PDF implementation is incomplete: " + required)
 
 java_path.write_text(source, encoding="utf-8")
-print("PASS: native A4 HTML PDF renderer installed; inaccessible callbacks removed.")
+print("PASS: Added visible-screen HTML PDF sharing with native A4 PdfDocument pages and retained Android print.")
