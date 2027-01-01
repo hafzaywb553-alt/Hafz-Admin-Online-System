@@ -59,7 +59,6 @@ safe_print = r'''function financePrintHTML(sectionId){
   financeSectionTitle(sectionId),
   '</title><style>',
   css,
-  '\n',
   pageCss,
   '</style></head><body class="',
   bodyClass,
