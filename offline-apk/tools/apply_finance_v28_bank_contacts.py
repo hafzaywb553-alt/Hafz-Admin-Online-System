@@ -82,7 +82,7 @@ bank_section = r'''<section id="bankSection" class="hidden">
       <button type="button" class="btn ghost" id="bankCall" disabled>بانک ته زنګ</button>
       <button type="button" class="btn ghost" id="bankWebsite" disabled>رسمي وېبپاڼه</button>
     </div>
-    <p class="small" id="bankChannelNote">یوازې هغه چینلونه فعالېږي چې د اړوند بانک رسمي اړیکه یې خپره کړې وي. SMS د موبایل د پیغامونو پرده پرانیزي؛ د بانک د SMS بانکدارۍ خدمت نه تضمینوي.</p>
+    <p class="small" id="bankChannelNote">WhatsApp یوازې د هغو بانکونو لپاره فعال دی چې رسمي WhatsApp شمېره یې خپره کړې وي. SMS د بانک خپره شوې موبایل اړیکه د پیغامونو په اپ کې پرانیزي؛ دا د بانک رسمي SMS Banking خدمت نه دی او د پیغام منل/ځواب تضمین نه دی.</p>
   </div>
 
   <div class="card">
@@ -161,17 +161,17 @@ show_new = r'''function showSection(id,btn){
 html = replace_once(html, show_old, show_new, "V28 five-section controller")
 
 bank_js = r'''const BANK_DIRECTORY=[
-{id:'bma',name:'بانک ملي افغان',type:'دولتي',phone:'+93202102119',phoneLabel:'1312 / +93 20 210 2119',sms:'',whatsapp:'',email:'info@bma.com.af',website:'https://www.bma.com.af'},
+{id:'bma',name:'بانک ملي افغان',type:'دولتي',phone:'+93202102119',phoneLabel:'+93 20 210 2119',sms:'',whatsapp:'',email:'info@bma.com.af',website:'https://www.bma.com.af'},
 {id:'pashtany',name:'پښتني بانک',type:'دولتي',phone:'+93202103863',phoneLabel:'+93 20 210 3863',sms:'',whatsapp:'',email:'info@pashtanybank.com',website:'https://www.pashtanybank.com'},
-{id:'newkabul',name:'نوی کابل بانک',type:'دولتي',phone:'+93791600800',phoneLabel:'+93 79 160 0800',sms:'+93791600800',whatsapp:'',email:'info@newkabulbank.af',website:'https://newkabulbank.af'},
-{id:'azizi',name:'عزیزي بانک',type:'خصوصي',phone:'+93701801515',phoneLabel:'1515 / +93 70 180 1515',sms:'+93701801515',whatsapp:'',email:'customerservice@azizibank.af',website:'https://azizibank.af'},
-{id:'aib',name:'افغانستان نړیوال بانک (AIB)',type:'خصوصي',phone:'+93202550255',phoneLabel:'+93 20 255 0255',sms:'+93797902138',whatsapp:'93700001111',email:'info@aib.af',website:'https://aib.af'},
-{id:'iba',name:'اسلامي بانک افغانستان',type:'خصوصي',phone:'+93729199997',phoneLabel:'2121 / +93 72 919 9997',sms:'+93729199997',whatsapp:'',email:'info@ibafg.af',website:'https://www.ibafg.com'},
-{id:'maiwand',name:'میوند بانک',type:'خصوصي',phone:'+93700700300',phoneLabel:'+93 70 070 0300',sms:'+93700700300',whatsapp:'',email:'info@maiwandbank.com',website:'https://www.maiwandbank.com'},
-{id:'aub',name:'افغان یونایټډ بانک',type:'خصوصي',phone:'+93702755755',phoneLabel:'+93 70 275 5755',sms:'+93702755755',whatsapp:'',email:'info@afghanunitedbank.com',website:'https://www.afghanunitedbank.com/en/contact'},
+{id:'newkabul',name:'نوی کابل بانک',type:'دولتي',phone:'+93791600800',phoneLabel:'020 222 2666 / +93 79 160 0800',sms:'+93791600800',whatsapp:'',email:'info@newkabulbank.af',website:'https://newkabulbank.af/contact'},
+{id:'azizi',name:'عزیزي بانک',type:'خصوصي',phone:'+93701801515',phoneLabel:'1515 / +93 70 180 1515',sms:'+93701801515',whatsapp:'',email:'customerservice@azizibank.af',website:'https://azizibank.af/contact'},
+{id:'aib',name:'افغانستان نړیوال بانک (AIB)',type:'خصوصي',phone:'+93202551700',phoneLabel:'+93 20 255 1700',sms:'',whatsapp:'',email:'info@aib.af',website:'https://www.aib.af'},
+{id:'iba',name:'اسلامي بانک افغانستان',type:'خصوصي',phone:'+93729199997',phoneLabel:'2121 / +93 72 919 9997',sms:'+93729199997',whatsapp:'',email:'info@ibafg.af',website:'https://www.ibafg.com/en/contact'},
+{id:'maiwand',name:'میوند بانک',type:'خصوصي',phone:'+93700700300',phoneLabel:'+93 20 270 0300 / +93 70 070 0300',sms:'+93700700300',whatsapp:'',email:'info@maiwandbank.com',website:'https://www.maiwandbank.com'},
+{id:'aub',name:'افغان یونایټډ بانک',type:'خصوصي',phone:'+93704080808',phoneLabel:'+93 70 408 0808 / +93 70 275 5755',sms:'+93704080808',whatsapp:'93702755557',email:'info@afghanunitedbank.com',website:'https://www.afghanunitedbank.com/en/contact'},
 {id:'fmfb',name:'د افغانستان لومړی مایکروفایننس بانک (FMFB-A)',type:'خصوصي',phone:'+93790010105',phoneLabel:'599 / +93 79 001 0105',sms:'+93790010105',whatsapp:'93790010104',email:'customerservices@fmfb.com.af',website:'https://fmfb.com.af/write-to-us-call/'},
 {id:'ghazanfar',name:'غزنفر بانک',type:'خصوصي',phone:'+93798702020',phoneLabel:'2020 / +93 79 870 2020',sms:'+93798702020',whatsapp:'93798786786',email:'info@ghazanfarbank.com',website:'https://ghazanfarbank.com/contact/'},
-{id:'nbp',name:'نیشنل بانک آف پاکستان – کابل څانګه',type:'بهرنی بانک / کابل څانګه',phone:'+93202302729',phoneLabel:'+93 20 230 2729',sms:'',whatsapp:'',email:'info@nbp.com.af',website:'https://nbp.com.af/contact-us/'}
+{id:'nbp',name:'نیشنل بانک آف پاکستان – کابل څانګه',type:'بهرنی بانک / کابل څانګه',phone:'+93202302729',phoneLabel:'+93 20 230 2729 / +93 20 223 02739',sms:'',whatsapp:'',email:'info@nbp.com.af',website:'https://nbp.com.af/contact-us/'}
 ];
 function bankEscape(value){
  return String(value==null?'':value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
@@ -182,7 +182,7 @@ function bankSelected(){
 function bankChannels(bank){
  const items=[];
  if(bank.phone)items.push('تلیفون');
- if(bank.sms)items.push('SMS');
+ if(bank.sms)items.push('SMS*');
  if(bank.whatsapp)items.push('WhatsApp');
  if(bank.email)items.push('ایمیل');
  return items.join('، ');
