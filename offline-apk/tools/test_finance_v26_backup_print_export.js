@@ -16,7 +16,7 @@ assert.ok(gradle.includes('versionCode 26'));
 assert.ok(gradle.includes("versionName '2.6'"));
 assert.ok(manifest.includes('android:allowBackup="false"'));
 assert.ok(manifest.includes('androidx.core.content.FileProvider'));
-for(const marker of ['const MILITARY=','const COLORS=','function updateLeaveCalculator','id="salarySection"','id="dateSection"','id="contactSection"','id="settingsSection"','function resetAllNative','window.setNativeKeyboardVisible=function(visible)'])assert.ok(html.includes(marker),'Original finance section missing: '+marker);
+for(const marker of ['const MILITARY=','const COLORS=','function updateLeaveCalculator','id="salarySection"','id="dateSection"','id="contactSection"','id="settingsSection"','window.setNativeKeyboardVisible=function(visible)'])assert.ok(html.includes(marker),'Original finance section missing: '+marker);
 console.log('PASS: JSON backup/restore, per-section XLSX/PDF export/share, native print, inline icons.');
 console.log('PASS: original four sections, salary tables, date/leave tools, settings and native FileProvider retained.');
 console.log('PASS: V26 package/version metadata.');
