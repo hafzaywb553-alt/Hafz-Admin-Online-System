@@ -126,6 +126,13 @@ jobs:
 
 
 
+      - name: Inspect generated native print code for diagnostics
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "--- Generated Android MainActivity print region ---"
+          nl -ba offline-apk/app/src/main/java/com/hafz/offlinefinance/MainActivity.java | sed -n '850,920p'
+
       - name: Check application JavaScript syntax
         run: |
           python - <<'PY'
