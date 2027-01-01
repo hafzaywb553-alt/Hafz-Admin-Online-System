@@ -1,4 +1,4 @@
-name: Build Finance V26 - Backup Print Excel PDF
+name: Build Finance V27 - A4 RTL Screen Exports
 
 on:
   push:
@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   build:
-    name: Build, test and publish Finance V26 APK
+    name: Build, test and publish Finance V27 APK
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -118,6 +118,12 @@ jobs:
       - name: Test V26 features and preserved sections
         run: node offline-apk/tools/test_finance_v26_backup_print_export.js
 
+      - name: Apply V27 A4, RTL and screen-faithful exports
+        run: python offline-apk/tools/apply_finance_v27_a4_rtl_screen_export.py
+
+      - name: Test V27 A4, RTL and visible-screen exports
+        run: node offline-apk/tools/test_finance_v27_a4_rtl_screen_export.js
+
 
 
       - name: Check application JavaScript syntax
@@ -167,7 +173,7 @@ jobs:
           test -s "$apk"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$apk"
           badging="$("$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$apk")"
-          printf '%s\n' "$badging" | grep "package: name='com.hafz.offlinefinance.v26' versionCode='26' versionName='2.6'"
+          printf '%s\n' "$badging" | grep "package: name='com.hafz.offlinefinance.v27' versionCode='27' versionName='2.7'"
           printf '%s\n' "$badging" | grep "sdkVersion:'23'"
           printf '%s\n' "$badging" | grep "targetSdkVersion:'35'"
           if unzip -Z1 "$apk" | grep -q '^lib/'; then
@@ -175,18 +181,18 @@ jobs:
             exit 1
           fi
           mkdir -p dist-apk
-          cp "$apk" dist-apk/Finance-App-V26-Backup-Print-Export.apk
-          (cd dist-apk && sha256sum Finance-App-V26-Backup-Print-Export.apk > Finance-App-V26-Backup-Print-Export.apk.sha256)
-          unzip -tq dist-apk/Finance-App-V26-Backup-Print-Export.apk
-          ls -lh dist-apk/Finance-App-V26-Backup-Print-Export.apk dist-apk/Finance-App-V26-Backup-Print-Export.apk.sha256
+          cp "$apk" dist-apk/Finance-App-V27-A4-RTL-Screen-Export.apk
+          (cd dist-apk && sha256sum Finance-App-V27-A4-RTL-Screen-Export.apk > Finance-App-V27-A4-RTL-Screen-Export.apk.sha256)
+          unzip -tq dist-apk/Finance-App-V27-A4-RTL-Screen-Export.apk
+          ls -lh dist-apk/Finance-App-V27-A4-RTL-Screen-Export.apk dist-apk/Finance-App-V27-A4-RTL-Screen-Export.apk.sha256
 
       - name: Upload installable APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Finance-App-V26-Backup-Print-Export
+          name: Finance-App-V27-A4-RTL-Screen-Export
           path: |
-            dist-apk/Finance-App-V26-Backup-Print-Export.apk
-            dist-apk/Finance-App-V26-Backup-Print-Export.apk.sha256
+            dist-apk/Finance-App-V27-A4-RTL-Screen-Export.apk
+            dist-apk/Finance-App-V27-A4-RTL-Screen-Export.apk.sha256
           if-no-files-found: error
           retention-days: 90
 
@@ -194,36 +200,37 @@ jobs:
         if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: finance-v26-backup-print-export-20270101
-          name: Finance V26 - Backup, Print, Excel and PDF
+          tag_name: finance-v27-a4-rtl-screen-export-20270101
+          name: Finance V27 - A4, RTL and Screen-Matched Exports
           body: |
-            Finance V26 adds only the requested offline tools: JSON backup and restore, Android print, per-section Excel (.xlsx) download, PDF and Excel sharing, and inline SVG icons beside each feature.
-            The original four sections, salary and allowance tables, date conversion, leave calculator, keyboard handling, Settings Help, language/theme options and local offline storage remain in place.
-            Backup is saved to a user-selected location and can be restored from a JSON file. Restore replaces current local Finance data after confirmation; keep a copy of current data first.
+            Finance V27 keeps the requested offline tools and adds a single screen-matched export layout for every section.
+            Print and PDF use the same visible page snapshot: A4 portrait, right-to-left, right-aligned, with the current on-screen content, colors and layout. Hidden elements and export controls are excluded; no export timestamp or invented fields are added.
+            Excel (.xlsx) contains only visible values in screen order, uses right-to-left and right-aligned cells, styled headings, and A4 portrait page setup for printing.
+            JSON backup and restore, the original four sections, salary and allowance tables, date conversion, leave calculator, keyboard handling, Settings Help, language/theme options and local offline storage remain in place.
             Android minimum: 6.0 (API 23). Universal APK: no ABI-specific native libraries.
-            Package: com.hafz.offlinefinance.v26; Version: 2.6 (26).
-            Compatibility note: V26 has a new package ID because V25 used a temporary debug signing key. V25 remains installed separately; its existing local data is not automatically imported into V26. Do not uninstall V25 if you still need its saved records.
+            Package: com.hafz.offlinefinance.v27; Version: 2.7 (27).
+            Compatibility note: V27 uses a new package ID because the earlier debug signing key is not persistent. V26 remains installed separately; its saved local data is not automatically imported. Do not uninstall V26 until its records are backed up or otherwise preserved.
             Signing: debug-signed. A persistent private release signing key is needed for future in-place updates.
           files: |
-            dist-apk/Finance-App-V26-Backup-Print-Export.apk
-            dist-apk/Finance-App-V26-Backup-Print-Export.apk.sha256
+            dist-apk/Finance-App-V27-A4-RTL-Screen-Export.apk
+            dist-apk/Finance-App-V27-A4-RTL-Screen-Export.apk.sha256
           make_latest: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Publish V26 as the current root APK and retire the V25 root copy
+      - name: Publish V27 as the current root APK and retire the V26 root copy
         if: github.ref == 'refs/heads/main'
         shell: bash
         run: |
           set -euo pipefail
-          install -m 644 dist-apk/Finance-App-V26-Backup-Print-Export.apk Finance-App-V26-Backup-Print-Export.apk
+          install -m 644 dist-apk/Finance-App-V27-A4-RTL-Screen-Export.apk Finance-App-V27-A4-RTL-Screen-Export.apk
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git rm -f --ignore-unmatch Finance-App-V25-Keyboard-Focus-Fix.apk
-          git add Finance-App-V26-Backup-Print-Export.apk
+          git rm -f --ignore-unmatch Finance-App-V25-Keyboard-Focus-Fix.apk Finance-App-V26-Backup-Print-Export.apk
+          git add Finance-App-V27-A4-RTL-Screen-Export.apk
           if git diff --cached --quiet; then
-            echo "Finance V26 root APK is already up to date."
+            echo "Finance V27 root APK is already up to date."
           else
-            git commit -m "Publish Finance V26 backup and export APK"
+            git commit -m "Publish Finance V27 A4 RTL screen-matched export APK"
             git push origin HEAD:main
           fi
