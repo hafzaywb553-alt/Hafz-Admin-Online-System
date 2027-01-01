@@ -22,7 +22,7 @@ print_function = "function financePrintHTML(sectionId){"
 print_start = html.find(print_function)
 if print_start < 0:
     raise SystemExit("The existing A4 print HTML function is missing.")
-print_end = html.find("\\n}", print_start)
+print_end = html.find("\n}", print_start)
 if print_end < 0:
     raise SystemExit("Could not locate the end of the existing print HTML function.")
 return_start = html.find(" return ", print_start, print_end)
