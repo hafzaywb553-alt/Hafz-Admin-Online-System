@@ -326,7 +326,7 @@ initializer_anchor = "fillSelects();"
 initializer_index = html.rfind(initializer_anchor)
 if initializer_index < 0:
     raise SystemExit("Could not locate the final application initialization call.")
-html = html[:initializer_index] + initializer_anchor + "\\ninitializeBankContacts();" + html[initializer_index + len(initializer_anchor):]
+html = html[:initializer_index] + initializer_anchor + "\ninitializeBankContacts();" + html[initializer_index + len(initializer_anchor):]
 
 
 # Java navigation: add the fifth bankSection route.
