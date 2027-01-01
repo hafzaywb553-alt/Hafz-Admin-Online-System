@@ -7,6 +7,7 @@
       "**/node_modules/**",
       "karah-commission.apk",
       "Finance-App-V26-Backup-Print-Export.apk",
+      "Finance-App-V27-A4-RTL-Screen-Export.apk",
       "offline-apk/**"
     ],
     "headers": [
