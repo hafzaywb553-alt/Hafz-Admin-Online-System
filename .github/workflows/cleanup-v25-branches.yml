@@ -1,4 +1,5 @@
 name: One-time V25 repository cleanup
+# Triggered by a merge to main after the V25-only source tree is installed.
 
 on:
   push:
