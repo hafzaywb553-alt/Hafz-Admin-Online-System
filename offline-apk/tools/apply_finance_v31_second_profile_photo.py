@@ -15,59 +15,7 @@ def once(s,a,b,label):
 if "Finance V31: second independent profile photo with Save As" in html:
     raise SystemExit("V31 is already applied.")
 
-# Replace the legacy print return safely while retaining its A4/RTL rendering behavior.
-# Replace the old HTML return with a safe array join. The original inline newline
-# inside a single-quoted JavaScript string breaks parsing in some WebView/Node checks.
-old_print_start = "function financePrintHTML(sectionId){"
-old_print_end = "\nfunction runFinanceFeature(action,button){"
-print_start = html.find(old_print_start)
-print_end = html.find(old_print_end, print_start)
-if print_start < 0 or print_end <= print_start:
-    raise SystemExit("Could not locate the existing V30 A4 HTML print function.")
-safe_print = r'''function financePrintHTML(sectionId){
- const section=$(sectionId);
- if(!section||!financeNodeVisible(section,document.body))throw new Error('The selected app section is not visible.');
- const clone=section.cloneNode(true);
- const sourceNodes=[section,...Array.from(section.querySelectorAll('*'))];
- const cloneNodes=[clone,...Array.from(clone.querySelectorAll('*'))];
- for(let i=sourceNodes.length-1;i>=1;i--){
-  if(!financeNodeVisible(sourceNodes[i],section)&&cloneNodes[i]&&cloneNodes[i].parentNode)cloneNodes[i].remove();
- }
- clone.querySelectorAll('.finance-feature-toolbar').forEach(node=>node.remove());
- const sourceFields=Array.from(section.querySelectorAll('input,select,textarea')).filter(field=>financeNodeVisible(field,section));
- const printFields=Array.from(clone.querySelectorAll('input,select,textarea'));
- const styleProperties=['display','box-sizing','width','min-height','height','padding','border','border-radius','background-color','color','font-family','font-size','font-weight','line-height','text-align','box-shadow','margin'];
- printFields.forEach((field,index)=>{
-  const source=sourceFields[index]||field;
-  const value=document.createElement('div');
-  value.textContent=financeFieldValue(source);
-  value.className=(field.className||'')+' finance-print-value';
-  const computed=window.getComputedStyle(source);
-  styleProperties.forEach(property=>{
-   const valueForProperty=computed.getPropertyValue(property);
-   if(valueForProperty)value.style.setProperty(property,valueForProperty);
-  });
-  field.replaceWith(value);
- });
- const css=Array.from(document.querySelectorAll('style')).map(style=>style.textContent).join(' ');
- const pageCss='@page{size:A4 portrait;margin:12mm}html,body{width:720px!important;max-width:100%!important;margin:0 auto!important;padding:0!important;direction:rtl!important;text-align:right!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}body{background:var(--bg)!important;color:var(--text)!important;font-family:Tahoma,Arial,sans-serif!important}.main{width:100%!important;max-width:100%!important;padding:9px!important;margin:0 auto!important}.grid,.contact-grid{grid-template-columns:minmax(0,1fr)!important}.kpis{grid-template-columns:minmax(0,1fr)!important}.card{box-shadow:none!important;break-inside:auto!important}*{text-align:right!important}input,select,textarea,.finance-print-value{direction:rtl!important;text-align:right!important}.finance-print-value{display:block!important;white-space:pre-wrap;min-width:0}';
- const bodyClass=String(document.body.className||'').replace(/[^A-Za-z0-9 _-]/g,'');
- return [
-  '<!doctype html><html lang="',
-  (settings.lang||'ps'),
-  '" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=720,initial-scale=1"><title>',
-  financeSectionTitle(sectionId),
-  '</title><style>',
-  css,
-  pageCss,
-  '</style></head><body class="',
-  bodyClass,
-  '"><main class="main">',
-  clone.outerHTML,
-  '</main></body></html>'
- ].join('');
-}'''
-html = html[:print_start] + safe_print + html[print_end:]
+# V30 already provides the tested A4/RTL print function; leave it unchanged in V31.
 if not ap.is_file() or ap.stat().st_size<5000 or not ap.read_bytes().startswith(bytes.fromhex("FFD8FF")):
     raise SystemExit("The second profile JPEG asset is missing or invalid.")
 
