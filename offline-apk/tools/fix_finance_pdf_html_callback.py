@@ -168,13 +168,11 @@ if "public void exportPdfHtml(String html, String title)" not in source:
         1,
     )
 
-method_match = re.search(
-    r"(?s)private[ \t]+void[ \t]+shareFinancePdfHtml[ \t]*\(.*?(?=^[ \t]*private[ \t]+void[ \t]+cleanupFinancePdfWebView[ \t]*\()",
-    source,
-)
-if not method_match:
+verify_start = source.find("private void shareFinancePdfHtml(")
+verify_end = source.find("private void cleanupFinancePdfWebView(", verify_start)
+if verify_start < 0 or verify_end <= verify_start:
     raise SystemExit("Final HTML PDF method could not be revalidated.")
-html_pdf_method = method_match.group(0)
+html_pdf_method = source[verify_start:verify_end]
 for bad in (
     "new PrintDocumentAdapter.LayoutResultCallback()",
     "new PrintDocumentAdapter.WriteResultCallback()",
