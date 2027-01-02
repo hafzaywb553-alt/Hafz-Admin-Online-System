@@ -137,14 +137,14 @@ td.num-cell,.number,.readonly{font-weight:900!important}
 .notice{color:var(--text)!important;border-color:var(--border)!important}
 .swatch{color:var(--text)!important;background:var(--field)!important;border-color:var(--border)!important}
 .section-icon{color:var(--accent)}
-.light-ui{color-scheme:light}
+body.light-ui{color-scheme:light}
 .light-ui .header,.light-ui .bottom{background:var(--panel)!important}
 """
 
 style_end = html.find("</style>")
 if style_end < 0:
     raise SystemExit("The original Finance stylesheet is missing.")
-html = html[:style_end] + photo_css + "\n" + nav_css + "\n" + global_css + "\n" + html[style_end:]
+html = html[:style_end] + "/* Finance V33: Full HD profile, central animated avatar and global Settings */\\n" + photo_css + "\\n" + nav_css + "\\n" + global_css + "\\n" + html[style_end:]
 
 # Existing light-mode CSS used fixed values on body, overriding user color settings.
 # Remove those fixed values and make the active Settings palette authoritative.
@@ -169,7 +169,7 @@ new_apply = """function applySettings(){
   const effective={accent:settings.accent,field:settings.field,textColor:settings.textColor,numberColor:settings.numberColor,bg:settings.bg,panel:settings.panel,header:settings.header,fontSize:settings.fontSize,fieldSize:settings.fieldSize,radius:settings.radius,weight:settings.weight};
   if(light){Object.keys(lightDefaults).forEach(k=>{if(k==='muted')return;if(effective[k]===defaults[k])effective[k]=lightDefaults[k]});}
   const vars={'--accent':effective.accent,'--field':effective.field,'--text':effective.textColor,'--num':effective.numberColor,'--bg':effective.bg,'--panel':effective.panel,'--tableHead':effective.header,'--muted':light&&settings.bg===defaults.bg?lightDefaults.muted:'#adbed2','--fontSize':effective.fontSize+'px','--fieldH':effective.fieldSize+'px','--radius':effective.radius+'px','--weight':effective.weight};
-  [document.documentElement,document.body].forEach(node=>{Object.keys(vars).forEach(key=>node.style.setProperty(key,vars[key]));});
+  Object.keys(vars).forEach(key=>{document.documentElement.style.setProperty(key,vars[key]);document.body.style.setProperty(key,vars[key]);});
   document.body.classList.toggle('light-ui',light);
   $('lang').value=settings.lang;$('theme').value=settings.theme;$('fontSize').value=settings.fontSize;$('fieldSize').value=settings.fieldSize;$('weight').value=settings.weight;$('radius').value=settings.radius;
   $('accent').value=effective.accent;$('field').value=effective.field;$('textColor').value=effective.textColor;$('numberColor').value=effective.numberColor;$('bgColor').value=effective.bg;$('panelColor').value=effective.panel;$('headerColor').value=effective.header;
