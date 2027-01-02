@@ -30,7 +30,10 @@ css=r"""
 .finance-v33-settings-tools .finance-feature-btn{min-width:0;flex:1 1 145px}
 .finance-v33-settings-note{margin:6px 0 10px!important;line-height:1.75}
 """
-html=once(html,"</style>",css+"\n</style>","V33 photo/Settings CSS")
+style_end=html.find("</style>")
+if style_end<0:
+    raise SystemExit("V33 could not locate the main stylesheet.")
+html=html[:style_end]+css+"\n"+html[style_end:]
 js=r"""
 // Finance V33: full-frame contact photo and Settings-synced export tools.
 (function installFinanceV33ContactSettings(){
