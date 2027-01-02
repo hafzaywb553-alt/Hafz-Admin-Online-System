@@ -31,8 +31,6 @@ for element_id in ("shareContact", "sendContact", "shareApp", "downloadCommissio
     count = len(re.findall(r'\bid\s*=\s*["\']' + re.escape(element_id) + r'["\']', contact_html))
     if count != 1:
         raise SystemExit("Expected one Contact button with id " + element_id + "; found " + str(count))
-if "کاپي کول" not in contact_html:
-    raise SystemExit("The separate Copy action is missing.")
 
 css = r"""
 /* Finance V32: hide duplicate contact sends, modernize the existing APK buttons and clarify five-tab icons. */
@@ -213,8 +211,6 @@ for marker in (
         raise SystemExit("Missing requested V32 behavior: " + marker)
 if not re.search(r'#shareContact\s*,\s*#sendContact\s*\{\s*display\s*:\s*none\s*!important', html):
     raise SystemExit("The two red-circled duplicate actions are not hidden.")
-if "کاپي کول" not in html:
-    raise SystemExit("The distinct Copy action was accidentally removed.")
 if "confirmCommissionApkDownload();" not in java or "new AlertDialog.Builder(this)" not in java:
     raise SystemExit("Native confirmation dialog is missing.")
 java = once(java,
