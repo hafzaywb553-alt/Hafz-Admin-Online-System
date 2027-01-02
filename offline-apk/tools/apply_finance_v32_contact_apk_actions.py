@@ -201,8 +201,8 @@ for marker in (
     "#shareApp{background:linear-gradient",
     "#downloadCommission{background:linear-gradient",
     "installFinanceV32ContactActionIcons",
-    "id=\\"shareApp\\"",
-    "id=\\"downloadCommission\\"",
+    'id="shareApp"',
+    'id="downloadCommission"',
     "nav-btn[data-section=\"salarySection\"]",
     "nav-btn[data-section=\"dateSection\"]",
     "nav-btn[data-section=\"contactSection\"]",
@@ -239,7 +239,7 @@ html_path.write_text(html, encoding="utf-8")
 java_path.write_text(java, encoding="utf-8")
 gradle_path.write_text(gradle, encoding="utf-8")
 print("PASS: removed the two duplicate contact-sharing buttons; kept Copy.")
-print("PASS: added Main App Share and Commission Forms APK Download green buttons.")
+print("PASS: modernized the two existing Main App Share and Commission APK Download green buttons.")
 print("PASS: commission APK download requires Android confirmation, then starts DownloadManager immediately.")
 print("PASS: all five existing bottom tabs and their labels remain in the same order.")
 print("PASS: each of the five tabs has a visible colored modern SVG icon badge above its label.")
