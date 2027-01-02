@@ -30,7 +30,7 @@ for(const marker of [
  'financeV33RaysRotate',
  'financeV33RaysPulse',
  "image.src='profile-extra.jpg'",
- 'document.body.classList.toggle(\\'light-ui\\',light)',
+ "document.body.classList.toggle('light-ui',light)",
  "document.body.style.setProperty(key,vars[key])",
  "document.documentElement.style.setProperty(key,vars[key])",
  "document.querySelectorAll('#salarySection,#dateSection,#contactSection,#bankSection,#settingsSection')",
