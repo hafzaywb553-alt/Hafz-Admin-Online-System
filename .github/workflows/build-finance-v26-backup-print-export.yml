@@ -171,7 +171,7 @@ jobs:
           script = source.split(marker, 1)[1].split("</script>", 1)[0]
           Path("/tmp/finance-v32-inline.js").write_text(script, encoding="utf-8")
           PY
-          node --check /tmp/finance-v31-inline.js
+          node --check /tmp/finance-v32-inline.js
 
       - name: Fetch the official app logo
         run: |
