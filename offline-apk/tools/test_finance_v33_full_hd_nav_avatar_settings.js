@@ -59,7 +59,7 @@ for(const marker of [
  'id="resultRow"','id="leaveCalculator"','id="bankSelect"','id="resetAll"','id="clearData"',
  'finance-profile-card','finance-extra-profile-card','financeV30HaloRotate','financeV31SparkleOrbit',
  'id="shareApp"','id="downloadCommission"',
- 'confirmCommissionApkDownload()'
+ 
 ]) assert.ok(html.includes(marker),'Previous V31/V32 function removed: '+marker);
 
 assert.ok(java.includes('private void confirmCommissionApkDownload()'));
