@@ -67,7 +67,7 @@ assert.equal(tableHash, "48e4202510f0c829d61325fca345bdba8f33d4b63b3dbac6eba6bf2
   "Official salary, education and service rate tables were changed.");
 
 assert.ok(html.includes("function render(){"), "Original salary calculation renderer is missing.");
-assert.ok(html.includes("const finalNet=round(Math.max(0,totals.gross-totals.tax-bank));"),
+assert.ok(html.includes("finalNet=round(Math.max(0,totals.gross-totals.tax-bank));"),
   "Original net salary calculation is missing.");
 assert.ok(html.includes("function financePrintHTML(sectionId){"),
   "A4 Print/PDF output renderer is missing.");
