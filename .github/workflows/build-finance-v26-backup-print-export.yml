@@ -1,4 +1,4 @@
-name: Build Finance V33 - Full HD Profile, Animated Center Icon and Global Settings
+name: Build Finance V34 - Semantic Colors for Salary Numbers
 
 on:
   push:
@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   build:
-    name: Build, test and publish Finance V33 APK
+    name: Build, test and publish Finance V34 APK
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -169,6 +169,12 @@ jobs:
       - name: Test Finance V33 Full HD photo, center rays and Settings propagation
         run: node offline-apk/tools/test_finance_v33_full_hd_nav_avatar_settings.js
 
+      - name: Apply Finance V34 semantic colors to every salary number
+        run: python offline-apk/tools/apply_finance_v34_semantic_numeric_colors.py
+
+      - name: Test Finance V34 colors and preserved salary calculations
+        run: node offline-apk/tools/test_finance_v34_semantic_numeric_colors.js
+
 
       - name: Check application JavaScript syntax
         run: |
@@ -179,9 +185,9 @@ jobs:
           if marker not in source or "</script>" not in source:
               raise SystemExit("Inline application JavaScript is missing.")
           script = source.split(marker, 1)[1].split("</script>", 1)[0]
-          Path("/tmp/finance-v33-inline.js").write_text(script, encoding="utf-8")
+          Path("/tmp/finance-v34-inline.js").write_text(script, encoding="utf-8")
           PY
-          node --check /tmp/finance-v33-inline.js
+          node --check /tmp/finance-v34-inline.js
 
       - name: Fetch the official app logo
         run: |
@@ -206,7 +212,7 @@ jobs:
         with:
           gradle-version: "8.9"
 
-      - name: Build the verified universal APK (debug-signed installable build)
+      - name: Build the verified universal V34 APK (debug-signed installable build)
         run: gradle -p offline-apk :app:assembleDebug --no-daemon
 
       - name: Verify package, signature and device compatibility metadata
@@ -217,7 +223,7 @@ jobs:
           test -s "$apk"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$apk"
           badging="$("$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$apk")"
-          printf '%s\n' "$badging" | grep "package: name='com.hafz.offlinefinance.v33' versionCode='33' versionName='3.3'"
+          printf '%s\n' "$badging" | grep "package: name='com.hafz.offlinefinance.v34' versionCode='34' versionName='3.4'"
           printf '%s\n' "$badging" | grep "sdkVersion:'23'"
           printf '%s\n' "$badging" | grep "targetSdkVersion:'35'"
           if unzip -Z1 "$apk" | grep -q '^lib/'; then
@@ -225,18 +231,18 @@ jobs:
             exit 1
           fi
           mkdir -p dist-apk
-          cp "$apk" dist-apk/Finance-App-V33-FullHD-Profile-Nav-Settings.apk
-          (cd dist-apk && sha256sum Finance-App-V33-FullHD-Profile-Nav-Settings.apk > Finance-App-V33-FullHD-Profile-Nav-Settings.apk.sha256)
-          unzip -tq dist-apk/Finance-App-V33-FullHD-Profile-Nav-Settings.apk
-          ls -lh dist-apk/Finance-App-V33-FullHD-Profile-Nav-Settings.apk dist-apk/Finance-App-V33-FullHD-Profile-Nav-Settings.apk.sha256
+          cp "$apk" dist-apk/Finance-App-V34-Semantic-Numeric-Colors.apk
+          (cd dist-apk && sha256sum Finance-App-V34-Semantic-Numeric-Colors.apk > Finance-App-V34-Semantic-Numeric-Colors.apk.sha256)
+          unzip -tq dist-apk/Finance-App-V34-Semantic-Numeric-Colors.apk
+          ls -lh dist-apk/Finance-App-V34-Semantic-Numeric-Colors.apk dist-apk/Finance-App-V34-Semantic-Numeric-Colors.apk.sha256
 
       - name: Upload installable APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Finance-App-V33-FullHD-Profile-Nav-Settings
+          name: Finance-App-V34-Semantic-Numeric-Colors
           path: |
-            dist-apk/Finance-App-V33-FullHD-Profile-Nav-Settings.apk
-            dist-apk/Finance-App-V33-FullHD-Profile-Nav-Settings.apk.sha256
+            dist-apk/Finance-App-V34-Semantic-Numeric-Colors.apk
+            dist-apk/Finance-App-V34-Semantic-Numeric-Colors.apk.sha256
           if-no-files-found: error
           retention-days: 90
 
@@ -244,21 +250,21 @@ jobs:
         if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: finance-v33-fullhd-profile-nav-settings-20270102
-          name: Finance V33 - Full HD Profile, Center Avatar and Global Settings
+          tag_name: finance-v34-semantic-numeric-colors-20270102
+          name: Finance V34 - Semantic Colors for Every Salary Number
           body: |
-            Finance V33 is based on the verified V32 finance app. The supplied second profile photo is retained as a high-resolution 1920-pixel-long-edge image; the original image is kept as a separate asset and the Settings photo is displayed without cropping. The center (third) tab shows this still photo inside a small circular avatar with rotating/pulsing light rays around it. The photo itself does not rotate. Settings colors, theme, typography, field sizing and radius are applied to the shared app shell and all five sections, including header, navigation, cards, fields and tables; custom colors remain effective in light mode.
-            In Contact, the duplicate “Share” and “Send to others” contact-sharing buttons are removed. The separate “Copy” contact action remains.
-            Two clear green actions are provided: “اصلي اپ شریکول” opens Android's native APK sharing chooser for the installed Finance app; “د کره کمیسیون د فورمو اپ ډاونلوډ” first asks for confirmation, then immediately starts Android DownloadManager for the official Commission APK.
-            The five existing navigation tabs remain in their previous order: Salary, Date Conversion, Contact, Bank Contacts and Settings. Their existing four SVG icons remain color-coded; only the center Contact icon is replaced with the fixed profile-photo avatar and animated light rays.
-            No other finance app modules, screens or data calculations are changed.
+            Finance V34 is based on the verified Finance V33 application. It adds a distinct, high-contrast semantic color to each salary input field: fiscal year, month, start day, calculation days, rank, base salary, education allowance, professional allowance, absence days, service years, automatic service allowance, and food allowance. The four summary figures and all nine numeric calculation-table columns also have separate colors. Start/end days, month-day totals, and per-period day counts are separately tagged so the same colors appear in the on-screen table and the A4 Print/PDF HTML output.
+            No salary rates, payroll formulas, tax rules, date-conversion rules, attendance logic, or existing app sections are changed. The app-wide Settings palette and all prior V33 profile/photo/navigation features remain.
+            The original supplied profile photo remains preserved at high resolution in Settings; the center (third) tab shows the fixed photo with rotating/pulsing light rays around it. The photo itself does not rotate.
+            In Contact, the separate “Copy” action remains; the native app-sharing action and confirmed official Commission APK download remain available.
+            The five existing navigation tabs remain in their previous order: Salary, Date Conversion, Contact, Bank Contacts and Settings.
             Android minimum: 6.0 (API 23). Universal APK: no ABI-specific native libraries.
-            Package: com.hafz.offlinefinance.v33; Version: 3.2 (32).
-            Compatibility note: V33 uses a new package ID because previous debug signing keys are not persistent. V32 remains installed separately. Back up local data in V32 and restore it in V33 before uninstalling V32.
+            Package: com.hafz.offlinefinance.v34; Version: 3.4 (34).
+            Compatibility note: V34 uses a new package ID because temporary debug signing keys are not persistent. V33 remains installed separately. Back up local data in V33 and restore it in V34 before uninstalling V33.
             Signing: debug-signed. A persistent private release signing key is needed for future in-place updates.
           files: |
-            dist-apk/Finance-App-V33-FullHD-Profile-Nav-Settings.apk
-            dist-apk/Finance-App-V33-FullHD-Profile-Nav-Settings.apk.sha256
+            dist-apk/Finance-App-V34-Semantic-Numeric-Colors.apk
+            dist-apk/Finance-App-V34-Semantic-Numeric-Colors.apk.sha256
           make_latest: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -268,14 +274,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          install -m 644 dist-apk/Finance-App-V33-FullHD-Profile-Nav-Settings.apk Finance-App-V33-FullHD-Profile-Nav-Settings.apk
+          install -m 644 dist-apk/Finance-App-V34-Semantic-Numeric-Colors.apk Finance-App-V34-Semantic-Numeric-Colors.apk
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git rm -f --ignore-unmatch Finance-App-V25-Keyboard-Focus-Fix.apk Finance-App-V26-Backup-Print-Export.apk Finance-App-V27-A4-RTL-Screen-Export.apk Finance-App-V28-Afghanistan-Bank-Contacts.apk Finance-App-V29-Bank-Security-Help-Profile.apk Finance-App-V30-Bank-Clean-Profile-Orbit.apk Finance-App-V31-Second-Profile-Photo-Download.apk Finance-App-V32-Contact-App-Actions-Nav-Icons.apk
-          git add Finance-App-V33-FullHD-Profile-Nav-Settings.apk
+          git rm -f --ignore-unmatch Finance-App-V25-Keyboard-Focus-Fix.apk Finance-App-V26-Backup-Print-Export.apk Finance-App-V27-A4-RTL-Screen-Export.apk Finance-App-V28-Afghanistan-Bank-Contacts.apk Finance-App-V29-Bank-Security-Help-Profile.apk Finance-App-V30-Bank-Clean-Profile-Orbit.apk Finance-App-V31-Second-Profile-Photo-Download.apk Finance-App-V32-Contact-App-Actions-Nav-Icons.apk Finance-App-V33-FullHD-Profile-Nav-Settings.apk
+          git add Finance-App-V34-Semantic-Numeric-Colors.apk
           if git diff --cached --quiet; then
-            echo "Finance V32 root APK is already up to date."
+            echo "Finance V34 root APK is already up to date."
           else
-            git commit -m "Publish Finance V33 Full HD profile and global Settings"
+            git commit -m "Publish Finance V34 semantic salary number colors"
             git push origin HEAD:main
           fi
