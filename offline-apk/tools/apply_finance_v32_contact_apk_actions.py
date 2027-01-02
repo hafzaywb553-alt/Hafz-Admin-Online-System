@@ -32,13 +32,14 @@ actions_match = actions_pattern.search(html, share_heading)
 if not actions_match:
     raise SystemExit("The contact share action group is missing.")
 actions_inner = actions_match.group(2)
-share_link_pattern = re.compile(
-    r'\s*<a\b(?=[^>]*\bhref\s*=\s*["\']hafz://share/contact["\'])[^>]*>[\s\S]*?</a>\s*'
-)
-actions_inner, removed_share_count = share_link_pattern.subn("\n", actions_inner)
-if removed_share_count != 2:
-    raise SystemExit("Expected exactly the two red-circled contact Share/Send buttons; removed " + str(removed_share_count))
-if not re.search(r'\bhref\s*=\s*["\']hafz://copy/contact["\']', actions_inner):
+# These are the first two actions in the existing contact-sharing row.
+# Remove by order so markup whitespace/attribute order cannot cause a false mismatch.
+anchor_matches = list(re.finditer(r'<a\b[^>]*>[\s\S]*?</a>', actions_inner))
+if len(anchor_matches) != 3:
+    raise SystemExit("Expected three original Contact action links (Share, Send, Copy); found " + str(len(anchor_matches)) + ": " + repr(actions_inner[:1200]))
+for match in reversed(anchor_matches[:2]):
+    actions_inner = actions_inner[:match.start()] + actions_inner[match.end():]
+if not re.search(r'hafz://copy/contact|کاپي کول', actions_inner):
     raise SystemExit("The separate Copy Contact action was not preserved.")
 green_actions = r'''
     <div class="contact-app-actions" aria-label="د اپلیکیشنونو شریکول او ډاونلوډ">
