@@ -144,8 +144,8 @@ jobs:
       - name: Test V31 bank page cleanup and profile orbit animation
         run: node offline-apk/tools/test_finance_v30_bank_clean_profile_orbit.js
 
-      - name: Restore supplied square profile photo asset
-        run: python -c "import base64,pathlib; p=pathlib.Path('offline-apk/tools/profile-v31-square.jpg.b64'); out=pathlib.Path('offline-apk/app/src/main/assets/profile-extra.jpg'); out.write_bytes(base64.b64decode(p.read_text().strip(), validate=True)); assert out.stat().st_size > 5000"
+      - name: Preserve the original second profile photo asset
+        run: python -c "from pathlib import Path; from PIL import Image; p=Path('offline-apk/app/src/main/assets/profile-extra.jpg'); im=Image.open(p); assert im.size == (320, 320), f'Unexpected original profile image: {im.size}'; assert p.stat().st_size > 10000; print('PASS: verified original second profile image at 320x320; no replacement asset is copied.')"
 
       - name: Add the second supplied profile photo and Android Save As download
         run: python offline-apk/tools/apply_finance_v31_second_profile_photo.py
