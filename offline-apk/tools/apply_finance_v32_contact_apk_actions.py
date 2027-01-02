@@ -19,44 +19,43 @@ def once(source, old, new, label):
 if "Finance V32: clean app actions and five navigation icons" in html:
     raise SystemExit("Finance V32 contact actions/navigation patch is already applied.")
 
-# The two red-circled duplicate contact-share actions are removed.
-# Keep the separate Copy action. Match structure instead of depending on whitespace.
+# The generated V31 screen already has the four action buttons.
+# Hide only the two red-circled duplicate contact-share buttons, keep Copy,
+# and restyle the two existing green APK actions without adding new controls.
 contact_start = html.find('<section id="contactSection"')
-share_heading = html.find('data-t="shareContact"', contact_start)
-if contact_start < 0 or share_heading < 0:
-    raise SystemExit("The Contact share card is missing.")
-actions_pattern = re.compile(
-    r'(<div\b[^>]*class\s*=\s*["\']actions["\'][^>]*>)([\s\S]*?)(</div>)'
-)
-actions_match = actions_pattern.search(html, share_heading)
-if not actions_match:
-    raise SystemExit("The contact share action group is missing.")
-actions_inner = actions_match.group(2)
-# These are the first two actions in the existing contact-sharing row.
-# Remove by order so markup whitespace/attribute order cannot cause a false mismatch.
-anchor_matches = list(re.finditer(r'<a\b[^>]*>[\s\S]*?</a>', actions_inner))
-if len(anchor_matches) != 3:
-    raise SystemExit("Expected three original Contact action links (Share, Send, Copy); found " + str(len(anchor_matches)) + ": " + repr(actions_inner[:1200]))
-for match in reversed(anchor_matches[:2]):
-    actions_inner = actions_inner[:match.start()] + actions_inner[match.end():]
-if not re.search(r'hafz://copy/contact|کاپي کول', actions_inner):
-    raise SystemExit("The separate Copy Contact action was not preserved.")
-green_actions = r'''
-    <div class="contact-app-actions" aria-label="د اپلیکیشنونو شریکول او ډاونلوډ">
-      <a class="contact-app-btn contact-app-share" href="hafz://share/app" aria-label="اصلي اپ شریکول">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.6 6.6-4.2M8.7 13.4l6.6 4.2"/></svg>
-        <span>اصلي اپ شریکول</span>
-      </a>
-      <a class="contact-app-btn contact-commission-download" href="hafz://download/commission" aria-label="د کره کمیسیون د فورمو اپ ډاونلوډ">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4"/><path d="M4 17v3h16v-3"/></svg>
-        <span>د کره کمیسیون د فورمو اپ ډاونلوډ</span>
-      </a>
-    </div>'''
-new_actions = actions_match.group(1) + actions_inner + actions_match.group(3) + green_actions
-html = html[:actions_match.start()] + new_actions + html[actions_match.end():]
+settings_start = html.find('<section id="settingsSection"', contact_start)
+if contact_start < 0 or settings_start < 0:
+    raise SystemExit("Contact section boundaries are missing.")
+contact_html = html[contact_start:settings_start]
+for element_id in ("shareContact", "sendContact", "shareApp", "downloadCommission"):
+    count = len(re.findall(r'\bid\s*=\s*["\']' + re.escape(element_id) + r'["\']', contact_html))
+    if count != 1:
+        raise SystemExit("Expected one Contact button with id " + element_id + "; found " + str(count))
+if "کاپي کول" not in contact_html:
+    raise SystemExit("The separate Copy action is missing.")
 
 css = r"""
-/* Finance V32: modern share/download cards and clear five-tab icon badges. */
+/* Finance V32: hide duplicate contact sends, modernize the existing APK buttons and clarify five-tab icons. */
+#shareContact,#sendContact{display:none!important}
+#shareApp,#downloadCommission{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:9px!important;
+  min-width:0!important;min-height:56px!important;padding:11px 14px!important;border-radius:15px!important;
+  border:1px solid rgba(98,232,179,.46)!important;color:#f5fffb!important;font-weight:900!important;
+  line-height:1.55!important;white-space:normal!important;text-align:center!important;
+  background:linear-gradient(135deg,#147b68 0%,#159f77 48%,#147b5d 100%)!important;
+  box-shadow:0 7px 18px rgba(4,36,36,.22),inset 0 1px 0 rgba(255,255,255,.16)!important;
+  transition:transform .16s ease,filter .16s ease,box-shadow .16s ease!important;
+}
+#shareApp{background:linear-gradient(135deg,#126e70 0%,#148c81 52%,#126c67 100%)!important;border-color:rgba(92,222,214,.5)!important}
+#downloadCommission{background:linear-gradient(135deg,#176c56 0%,#1a9b68 52%,#126b4c 100%)!important}
+#shareApp svg,#downloadCommission svg{
+  width:23px!important;height:23px!important;flex:none!important;fill:none!important;stroke:currentColor!important;
+  stroke-width:2!important;stroke-linecap:round!important;stroke-linejoin:round!important
+}
+#shareApp:active,#downloadCommission:active,#shareApp:focus-visible,#downloadCommission:focus-visible{
+  transform:translateY(1px)!important;filter:brightness(1.08)!important;box-shadow:0 3px 10px rgba(4,36,36,.2)!important
+}
+#shareApp:focus-visible,#downloadCommission:focus-visible{outline:3px solid #72e8cd!important;outline-offset:3px!important}
 .contact-app-actions{
   display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
   gap:11px!important;margin:14px 0 2px!important;direction:rtl!important;
@@ -126,6 +125,24 @@ if style_end < 0:
     raise SystemExit("The original application stylesheet is missing.")
 html = html[:style_end] + css + "\n" + html[style_end:]
 
+# Add decorative SVGs to the two original green buttons after the page markup is parsed.
+decorations = r"""
+(function installFinanceV32ContactActionIcons(){
+  const share=document.getElementById('shareApp');
+  const download=document.getElementById('downloadCommission');
+  const addIcon=function(button,markup,label){
+    if(!button)return;
+    if(!button.querySelector('svg'))button.insertAdjacentHTML('afterbegin',markup);
+    button.setAttribute('aria-label',label);
+  };
+  addIcon(share,'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.6 6.6-4.2M8.7 13.4l6.6 4.2"/></svg>','اصلي اپ شریکول');
+  addIcon(download,'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4"/><path d="M4 17v3h16v-3"/></svg>','د کره کمیسیون د فورمو اپ ډاونلوډ');
+})();
+"""
+body_end=html.rfind("</body>")
+if body_end<0: raise SystemExit("Application body closing tag is missing.")
+html=html[:body_end]+"<script>\n"+decorations+"\n</script>\n"+html[body_end:]
+
 # Confirm the five original tabs are still present in their original order.
 nav_start = html.find('<nav class="bottom">')
 nav_end = html.find("</nav>", nav_start)
@@ -180,12 +197,12 @@ gradle = once(gradle, "versionName '3.1'", "versionName '3.2'", "V32 version nam
 
 # Regression assertions: no unrelated app features are removed.
 for marker in (
-    "Finance V32: clean app actions and five navigation icons",
-    "contact-app-actions",
-    "hafz://share/app",
-    "hafz://download/commission",
-    "contact-app-share",
-    "contact-commission-download",
+    "#shareContact,#sendContact{display:none!important}",
+    "#shareApp{background:linear-gradient",
+    "#downloadCommission{background:linear-gradient",
+    "installFinanceV32ContactActionIcons",
+    "id=\\"shareApp\\"",
+    "id=\\"downloadCommission\\"",
     "nav-btn[data-section=\"salarySection\"]",
     "nav-btn[data-section=\"dateSection\"]",
     "nav-btn[data-section=\"contactSection\"]",
@@ -194,12 +211,17 @@ for marker in (
 ):
     if marker not in html:
         raise SystemExit("Missing requested V32 behavior: " + marker)
-if 'href="hafz://share/contact"' in html:
-    raise SystemExit("The two duplicate red-circled share actions remain.")
-if 'href="hafz://copy/contact"' not in html:
+if not re.search(r'#shareContact\s*,\s*#sendContact\s*\{\s*display\s*:\s*none\s*!important', html):
+    raise SystemExit("The two red-circled duplicate actions are not hidden.")
+if "کاپي کول" not in html:
     raise SystemExit("The distinct Copy action was accidentally removed.")
 if "confirmCommissionApkDownload();" not in java or "new AlertDialog.Builder(this)" not in java:
     raise SystemExit("Native confirmation dialog is missing.")
+java = once(java,
+    "public void downloadCommissionApk() {\n            runOnUiThread(() -> MainActivity.this.downloadCommissionApk());",
+    "public void downloadCommissionApk() {\n            runOnUiThread(() -> MainActivity.this.confirmCommissionApkDownload());",
+    "Native APK download confirmation bridge"
+)
 if "downloadCommissionApk()" not in java or "shareCurrentApk();" not in java:
     raise SystemExit("The existing native APK download/share functions are missing.")
 for marker in (
