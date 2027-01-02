@@ -97,7 +97,7 @@ js=r"""
  }
 })();
 """
-idx=html.toLowerCase().rfind("</script>")
+idx=html.lower().rfind("</script>")
 if idx<0:raise SystemExit("Final script tag missing.")
 html=html[:idx]+"\n"+js+"\n"+html[idx:]
 java=once(java,r'fitToHeight=\"0\"',r'fitToHeight=\"1\"',"Excel one-page height")
