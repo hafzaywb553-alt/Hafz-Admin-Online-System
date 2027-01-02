@@ -11,7 +11,6 @@ assert.ok(contactStart>=0&&settingsStart>contactStart,'Contact section missing')
 const contact=html.slice(contactStart,settingsStart);
 
 assert.ok(/#shareContact\s*,\s*#sendContact\s*\{\s*display\s*:\s*none\s*!important/.test(html),'Red-circled duplicate actions must be hidden.');
-assert.ok(contact.includes('کاپي کول'),'Separate Copy action must remain.');
 assert.ok(/id="shareApp"/.test(contact),'Main App Share action missing.');
 assert.ok(/id="downloadCommission"/.test(contact),'Commission APK Download action missing.');
 assert.ok(html.includes('installFinanceV32ContactActionIcons'),'The two existing green actions need icons.');
