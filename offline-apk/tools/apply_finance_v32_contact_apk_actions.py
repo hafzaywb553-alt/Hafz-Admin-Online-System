@@ -20,9 +20,27 @@ if "Finance V32: clean app actions and five navigation icons" in html:
     raise SystemExit("Finance V32 contact actions/navigation patch is already applied.")
 
 # The two red-circled duplicate contact-share actions are removed.
-# Keep the copy action because it has a distinct purpose.
-old_contact_actions = '<div class="actions"><a class="btn primary" href="hafz://share/contact">شریکول</a><a class="btn ok" href="hafz://share/contact">نورو ته لېږل</a><a class="btn ghost" href="hafz://copy/contact">کاپي کول</a></div>'
-new_contact_actions = r'''<div class="actions"><a class="btn ghost contact-copy-action" href="hafz://copy/contact"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h3"/></svg><span>کاپي کول</span></a></div>
+# Keep the separate Copy action. Match structure instead of depending on whitespace.
+contact_start = html.find('<section id="contactSection"')
+share_heading = html.find('data-t="shareContact"', contact_start)
+if contact_start < 0 or share_heading < 0:
+    raise SystemExit("The Contact share card is missing.")
+actions_pattern = re.compile(
+    r'(<div\b[^>]*class\s*=\s*["\']actions["\'][^>]*>)([\s\S]*?)(</div>)'
+)
+actions_match = actions_pattern.search(html, share_heading)
+if not actions_match:
+    raise SystemExit("The contact share action group is missing.")
+actions_inner = actions_match.group(2)
+share_link_pattern = re.compile(
+    r'\s*<a\b(?=[^>]*\bhref\s*=\s*["\']hafz://share/contact["\'])[^>]*>[\s\S]*?</a>\s*'
+)
+actions_inner, removed_share_count = share_link_pattern.subn("\n", actions_inner)
+if removed_share_count != 2:
+    raise SystemExit("Expected exactly the two red-circled contact Share/Send buttons; removed " + str(removed_share_count))
+if not re.search(r'\bhref\s*=\s*["\']hafz://copy/contact["\']', actions_inner):
+    raise SystemExit("The separate Copy Contact action was not preserved.")
+green_actions = r'''
     <div class="contact-app-actions" aria-label="د اپلیکیشنونو شریکول او ډاونلوډ">
       <a class="contact-app-btn contact-app-share" href="hafz://share/app" aria-label="اصلي اپ شریکول">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.6 6.6-4.2M8.7 13.4l6.6 4.2"/></svg>
@@ -33,7 +51,8 @@ new_contact_actions = r'''<div class="actions"><a class="btn ghost contact-copy-
         <span>د کره کمیسیون د فورمو اپ ډاونلوډ</span>
       </a>
     </div>'''
-html = once(html, old_contact_actions, new_contact_actions, "contact action row")
+new_actions = actions_match.group(1) + actions_inner + actions_match.group(3) + green_actions
+html = html[:actions_match.start()] + new_actions + html[actions_match.end():]
 
 css = r"""
 /* Finance V32: modern share/download cards and clear five-tab icon badges. */
