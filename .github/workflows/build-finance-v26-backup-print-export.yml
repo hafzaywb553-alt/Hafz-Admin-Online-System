@@ -1,4 +1,4 @@
-name: Build Finance V31 - Clean Bank Page and Animated Profile
+name: Build Finance V32 - Contact APK Actions and Five Navigation Icons
 
 on:
   push:
@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   build:
-    name: Build, test and publish Finance V31 APK
+    name: Build, test and publish Finance V32 APK
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -153,6 +153,12 @@ jobs:
       - name: Test V31 second photo, preserved first photo and Save As download
         run: node offline-apk/tools/test_finance_v31_second_profile_photo.js
 
+      - name: Apply Finance V32 contact APK actions and five navigation icons
+        run: python offline-apk/tools/apply_finance_v32_contact_apk_actions.py
+
+      - name: Test Finance V32 contact actions and navigation icons
+        run: node offline-apk/tools/test_finance_v32_contact_apk_actions.js
+
 
       - name: Check application JavaScript syntax
         run: |
@@ -163,9 +169,9 @@ jobs:
           if marker not in source or "</script>" not in source:
               raise SystemExit("Inline application JavaScript is missing.")
           script = source.split(marker, 1)[1].split("</script>", 1)[0]
-          Path("/tmp/finance-v31-inline.js").write_text(script, encoding="utf-8")
+          Path("/tmp/finance-v32-inline.js").write_text(script, encoding="utf-8")
           PY
-          node --check /tmp/finance-v31-inline.js
+          node --check /tmp/finance-v32-inline.js
 
       - name: Fetch the official app logo
         run: |
@@ -201,7 +207,7 @@ jobs:
           test -s "$apk"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$apk"
           badging="$("$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$apk")"
-          printf '%s\n' "$badging" | grep "package: name='com.hafz.offlinefinance.v31' versionCode='31' versionName='3.1'"
+          printf '%s\n' "$badging" | grep "package: name='com.hafz.offlinefinance.v32' versionCode='32' versionName='3.2'"
           printf '%s\n' "$badging" | grep "sdkVersion:'23'"
           printf '%s\n' "$badging" | grep "targetSdkVersion:'35'"
           if unzip -Z1 "$apk" | grep -q '^lib/'; then
@@ -209,18 +215,18 @@ jobs:
             exit 1
           fi
           mkdir -p dist-apk
-          cp "$apk" dist-apk/Finance-App-V31-Second-Profile-Photo-Download.apk
-          (cd dist-apk && sha256sum Finance-App-V31-Second-Profile-Photo-Download.apk > Finance-App-V31-Second-Profile-Photo-Download.apk.sha256)
-          unzip -tq dist-apk/Finance-App-V31-Second-Profile-Photo-Download.apk
-          ls -lh dist-apk/Finance-App-V31-Second-Profile-Photo-Download.apk dist-apk/Finance-App-V31-Second-Profile-Photo-Download.apk.sha256
+          cp "$apk" dist-apk/Finance-App-V32-Contact-App-Actions-Nav-Icons.apk
+          (cd dist-apk && sha256sum Finance-App-V32-Contact-App-Actions-Nav-Icons.apk > Finance-App-V32-Contact-App-Actions-Nav-Icons.apk.sha256)
+          unzip -tq dist-apk/Finance-App-V32-Contact-App-Actions-Nav-Icons.apk
+          ls -lh dist-apk/Finance-App-V32-Contact-App-Actions-Nav-Icons.apk dist-apk/Finance-App-V32-Contact-App-Actions-Nav-Icons.apk.sha256
 
       - name: Upload installable APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Finance-App-V31-Second-Profile-Photo-Download
+          name: Finance-App-V32-Contact-App-Actions-Nav-Icons
           path: |
-            dist-apk/Finance-App-V31-Second-Profile-Photo-Download.apk
-            dist-apk/Finance-App-V31-Second-Profile-Photo-Download.apk.sha256
+            dist-apk/Finance-App-V32-Contact-App-Actions-Nav-Icons.apk
+            dist-apk/Finance-App-V32-Contact-App-Actions-Nav-Icons.apk.sha256
           if-no-files-found: error
           retention-days: 90
 
@@ -228,40 +234,38 @@ jobs:
         if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: finance-v31-second-photo-download-20270101
-          name: Finance V31 - Second Profile Photo and Download
+          tag_name: finance-v32-contact-app-actions-20270102
+          name: Finance V32 - Contact APK Actions and Five Navigation Icons
           body: |
-            Finance V31 preserves the existing offline finance tools and adds a fifth tab, “Bank Contacts”, immediately after “Contact”.
-            The bank directory contains the 11 operational banks shown in Da Afghanistan Bank’s licensed-bank list. It uses publicly listed bank contact channels only.
-            The request form prepares a Pashto message for current balance, latest incoming transfer, latest outgoing transfer or recent account movements. The account number is not stored by this app.
-            WhatsApp, SMS and email open pre-filled drafts; the user reviews the message and presses Send in the relevant app. This APK does not connect to bank databases and cannot retrieve balances or transactions by itself.
-            Print and PDF retain the same visible A4 portrait RTL screen export; Excel retains A4/RTL/right-aligned visible-screen export. Backup and restore, salary tables, date conversion, leave calculator, keyboard and Settings Help remain.
-            Never send a PIN, password, OTP or card CVV. Bank channels and availability can change; verify the official bank contact before sharing account details.
+            Finance V32 is based on the previous V31 finance app. Only the Contact app-action buttons and the existing five bottom-navigation icons are changed; salary calculations, date conversion, bank contacts, Settings, backup/restore, fingerprint, themes, languages, local data and both profile cards remain.
+            In Contact, the duplicate “Share” and “Send to others” contact-sharing buttons are removed. The separate “Copy” contact action remains.
+            Two clear green actions are provided: “اصلي اپ شریکول” opens Android's native APK sharing chooser for the installed Finance app; “د کره کمیسیون د فورمو اپ ډاونلوډ” first asks for confirmation, then immediately starts Android DownloadManager for the official Commission APK.
+            The five existing navigation tabs remain in their previous order: Salary, Date Conversion, Contact, Bank Contacts and Settings. Their existing SVG icons are displayed clearly in colored rounded icon badges above the labels.
+            No other finance app modules, screens or data calculations are changed.
             Android minimum: 6.0 (API 23). Universal APK: no ABI-specific native libraries.
-            V31 preserves the first profile photo and all its V30 lighting and animation unchanged. It adds the newly supplied second photo as a separate card at the very end of Settings, with its own slow neon frame, rotating colored lights and golden/cyan sparkles. The second photo has a Download button that opens Android's Save As document picker.
-            Package: com.hafz.offlinefinance.v31; Version: 3.1 (31).
-            Compatibility note: V31 uses a new package ID because the previous debug signing key is not persistent. V30 remains installed separately; its saved local data is not automatically imported. Back up data before uninstalling V30.
+            Package: com.hafz.offlinefinance.v32; Version: 3.2 (32).
+            Compatibility note: V32 uses a new package ID because previous debug signing keys are not persistent. V31 remains installed separately. Back up local data in V31 and restore it in V32 before uninstalling V31.
             Signing: debug-signed. A persistent private release signing key is needed for future in-place updates.
           files: |
-            dist-apk/Finance-App-V31-Second-Profile-Photo-Download.apk
-            dist-apk/Finance-App-V31-Second-Profile-Photo-Download.apk.sha256
+            dist-apk/Finance-App-V32-Contact-App-Actions-Nav-Icons.apk
+            dist-apk/Finance-App-V32-Contact-App-Actions-Nav-Icons.apk.sha256
           make_latest: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Publish V31 as the current root APK and retire older root copies
+      - name: Publish V32 as the current root APK and retire older root copies
         if: github.ref == 'refs/heads/main'
         shell: bash
         run: |
           set -euo pipefail
-          install -m 644 dist-apk/Finance-App-V31-Second-Profile-Photo-Download.apk Finance-App-V31-Second-Profile-Photo-Download.apk
+          install -m 644 dist-apk/Finance-App-V32-Contact-App-Actions-Nav-Icons.apk Finance-App-V32-Contact-App-Actions-Nav-Icons.apk
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git rm -f --ignore-unmatch Finance-App-V25-Keyboard-Focus-Fix.apk Finance-App-V26-Backup-Print-Export.apk Finance-App-V27-A4-RTL-Screen-Export.apk Finance-App-V28-Afghanistan-Bank-Contacts.apk Finance-App-V29-Bank-Security-Help-Profile.apk Finance-App-V30-Bank-Clean-Profile-Orbit.apk
-          git add Finance-App-V31-Second-Profile-Photo-Download.apk
+          git rm -f --ignore-unmatch Finance-App-V25-Keyboard-Focus-Fix.apk Finance-App-V26-Backup-Print-Export.apk Finance-App-V27-A4-RTL-Screen-Export.apk Finance-App-V28-Afghanistan-Bank-Contacts.apk Finance-App-V29-Bank-Security-Help-Profile.apk Finance-App-V30-Bank-Clean-Profile-Orbit.apk Finance-App-V31-Second-Profile-Photo-Download.apk
+          git add Finance-App-V32-Contact-App-Actions-Nav-Icons.apk
           if git diff --cached --quiet; then
-            echo "Finance V31 root APK is already up to date."
+            echo "Finance V32 root APK is already up to date."
           else
-            git commit -m "Publish Finance V31 clean bank page and animated profile APK"
+            git commit -m "Publish Finance V32 contact APK actions and navigation icons"
             git push origin HEAD:main
           fi
