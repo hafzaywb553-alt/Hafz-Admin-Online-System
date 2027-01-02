@@ -1,4 +1,4 @@
-name: Build Finance V32 - Salary-Only A4 Table Export
+name: Build Finance V33 - Full-Frame Photo and Settings-Synced Export
 
 on:
   push:
@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   build:
-    name: Build, test and publish Finance V32 APK
+    name: Build, test and publish Finance V33 APK
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -153,11 +153,33 @@ jobs:
       - name: Test V31 second photo, preserved first photo and Save As download
         run: node offline-apk/tools/test_finance_v31_second_profile_photo.js
 
-      - name: Apply Finance V32 salary-only A4 table export
+      - name: Apply Finance V33 salary-only A4 table export
         run: python offline-apk/tools/apply_finance_v32_salary_only_export.py
 
-      - name: Test Finance V32 salary-only export
+      - name: Test Finance V33 salary-only export
         run: node offline-apk/tools/test_finance_v32_salary_only_export.js
+
+      - name: Install the supplied full-frame profile photo
+        shell: bash
+        run: |
+          set -euo pipefail
+          asset="offline-apk/app/src/main/assets"
+          cp offline-apk/tools/profile-v33-contact.jpg "$asset/profile-extra.jpg"
+          cp "$asset/profile-extra.jpg" "$asset/profile-contact.jpg"
+          python - <<'PY'
+          from pathlib import Path
+          for name in ("profile-extra.jpg", "profile-contact.jpg"):
+              data = (Path("offline-apk/app/src/main/assets") / name).read_bytes()
+              assert len(data) > 5000 and data.startswith(bytes.fromhex("ffd8ff")) and data.endswith(bytes.fromhex("ffd9")), f"Invalid JPEG: {name}"
+          print("PASS: complete supplied JPEG installed for both profile uses.")
+          PY
+
+      - name: Apply Finance V33 full-frame photo and Settings-synced export
+        run: python offline-apk/tools/apply_finance_v33_contact_settings_onepage.py
+
+      - name: Test Finance V33 photo, Settings and one-page export
+        run: node offline-apk/tools/test_finance_v33_contact_settings_onepage.js
+
 
 
       - name: Check application JavaScript syntax
@@ -169,9 +191,9 @@ jobs:
           if marker not in source or "</script>" not in source:
               raise SystemExit("Inline application JavaScript is missing.")
           script = source.split(marker, 1)[1].split("</script>", 1)[0]
-          Path("/tmp/finance-v32-inline.js").write_text(script, encoding="utf-8")
+          Path("/tmp/finance-v33-inline.js").write_text(script, encoding="utf-8")
           PY
-          node --check /tmp/finance-v32-inline.js
+          node --check /tmp/finance-v33-inline.js
 
       - name: Fetch the official app logo
         run: |
@@ -207,7 +229,7 @@ jobs:
           test -s "$apk"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$apk"
           badging="$("$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$apk")"
-          printf '%s\n' "$badging" | grep "package: name='com.hafz.offlinefinance.v32' versionCode='32' versionName='3.2'"
+          printf '%s\n' "$badging" | grep "package: name='com.hafz.offlinefinance.v33' versionCode='33' versionName='3.3'"
           printf '%s\n' "$badging" | grep "sdkVersion:'23'"
           printf '%s\n' "$badging" | grep "targetSdkVersion:'35'"
           if unzip -Z1 "$apk" | grep -q '^lib/'; then
@@ -215,18 +237,18 @@ jobs:
             exit 1
           fi
           mkdir -p dist-apk
-          cp "$apk" dist-apk/Finance-App-V32-Salary-Only-Export.apk
-          (cd dist-apk && sha256sum Finance-App-V32-Salary-Only-Export.apk > Finance-App-V32-Salary-Only-Export.apk.sha256)
-          unzip -tq dist-apk/Finance-App-V32-Salary-Only-Export.apk
-          ls -lh dist-apk/Finance-App-V32-Salary-Only-Export.apk dist-apk/Finance-App-V32-Salary-Only-Export.apk.sha256
+          cp "$apk" dist-apk/Finance-App-V33-Contact-Photo-and-Settings.apk
+          (cd dist-apk && sha256sum Finance-App-V33-Contact-Photo-and-Settings.apk > Finance-App-V33-Contact-Photo-and-Settings.apk.sha256)
+          unzip -tq dist-apk/Finance-App-V33-Contact-Photo-and-Settings.apk
+          ls -lh dist-apk/Finance-App-V33-Contact-Photo-and-Settings.apk dist-apk/Finance-App-V33-Contact-Photo-and-Settings.apk.sha256
 
       - name: Upload installable APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Finance-App-V32-Salary-Only-Export
+          name: Finance-App-V33-Contact-Photo-and-Settings
           path: |
-            dist-apk/Finance-App-V32-Salary-Only-Export.apk
-            dist-apk/Finance-App-V32-Salary-Only-Export.apk.sha256
+            dist-apk/Finance-App-V33-Contact-Photo-and-Settings.apk
+            dist-apk/Finance-App-V33-Contact-Photo-and-Settings.apk.sha256
           if-no-files-found: error
           retention-days: 90
 
@@ -234,42 +256,39 @@ jobs:
         if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: finance-v32-salary-only-export-20270102
-          name: Finance V32 - Salary-Only A4 Table Export
+          tag_name: finance-v33-contact-settings-onepage-20270102
+          name: Finance V33 - Full-Frame Photo and Settings-Synced Export
           body: |
-            Finance V32 preserves the existing offline finance tools and adds a fifth tab, “Bank Contacts”, immediately after “Contact”.
-            The bank directory contains the 11 operational banks shown in Da Afghanistan Bank’s licensed-bank list. It uses publicly listed bank contact channels only.
-            The request form prepares a Pashto message for current balance, latest incoming transfer, latest outgoing transfer or recent account movements. The account number is not stored by this app.
-            WhatsApp, SMS and email open pre-filled drafts; the user reviews the message and presses Send in the relevant app. This APK does not connect to bank databases and cannot retrieve balances or transactions by itself.
-            Export is limited to the single salary summary table in Salary Information. Excel, PDF and Print use A4 landscape and RTL, preserve the table colors, and include the issue number, Afghanistan date and Kabul time. Data from other sections is excluded. Backup and restore, salary tables, date conversion, leave calculator, keyboard and Settings Help remain.
-            Never send a PIN, password, OTP or card CVV. Bank channels and availability can change; verify the official bank contact before sharing account details.
+            Finance V33 retains the existing offline finance application, salary calculations, date conversion, bank contacts, fingerprint protection, themes, languages and local data.
+            Salary Information ends with only four actions: Excel Download, Excel Share, PDF Share and Print. Backup and Restore have been moved out of Salary Information and into Settings.
+            Settings also contains the same four live export actions, which forward to the current salary result. Existing language, theme, font, color, reset-to-default and local-data settings remain available.
+            Every export contains only one report: the title “یوازې یو محاسبوي جدول”, issue number, Afghanistan date, Kabul time, and the original color-coded RTL table headings and single current result row. Forms, KPI cards, tax panels and all other sections are excluded.
+            PDF and Print use one A4 landscape page. Excel uses A4 landscape, RTL, original salary-column colors and fit-to-width/fit-to-height one-page setup.
+            The supplied photo is shown in full, without cropping, as the creator and province/location card icon in Contact and in the second-photo card in Settings. The existing creator name and province/district/village text are preserved.
             Android minimum: 6.0 (API 23). Universal APK: no ABI-specific native libraries.
-            V32 preserves the first profile photo and all its V30 lighting and animation unchanged. It adds the newly supplied second photo as a separate card at the very end of Settings, with its own slow neon frame, rotating colored lights and golden/cyan sparkles. The second photo has a Download button that opens Android's Save As document picker.
-            Package: com.hafz.offlinefinance.v32; Version: 3.2 (32).
-            Compatibility note: V32 uses a new package ID because the previous debug signing key is not persistent. V31 remains installed separately; its saved local data is not automatically imported. Back up data in V31 and restore it in V32 before uninstalling V31.
-            Backup and Restore remain available. To move local records from V31, create a backup in V31 and restore it in V32. The previous package IDs remain separate because the builds use non-persistent debug signing keys.
-            Backup and Restore remain available. To move local records from V31, create a backup in V31 and restore it in V32; the package IDs remain separate because previous builds use non-persistent debug signing keys.
+            Package: com.hafz.offlinefinance.v33; Version: 3.3 (33).
+            Compatibility note: V33 has a new package ID because previous debug signing keys are not persistent. V32 remains installed separately; create a Backup in V32 and Restore it in V33 before uninstalling V32.
             Signing: debug-signed. A persistent private release signing key is needed for future in-place updates.
           files: |
-            dist-apk/Finance-App-V32-Salary-Only-Export.apk
-            dist-apk/Finance-App-V32-Salary-Only-Export.apk.sha256
+            dist-apk/Finance-App-V33-Contact-Photo-and-Settings.apk
+            dist-apk/Finance-App-V33-Contact-Photo-and-Settings.apk.sha256
           make_latest: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Publish V32 as the current root APK and retire older root copies
+      - name: Publish V33 as the current root APK and retire older root copies
         if: github.ref == 'refs/heads/main'
         shell: bash
         run: |
           set -euo pipefail
-          install -m 644 dist-apk/Finance-App-V32-Salary-Only-Export.apk Finance-App-V32-Salary-Only-Export.apk
+          install -m 644 dist-apk/Finance-App-V33-Contact-Photo-and-Settings.apk Finance-App-V33-Contact-Photo-and-Settings.apk
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git rm -f --ignore-unmatch Finance-App-V25-Keyboard-Focus-Fix.apk Finance-App-V26-Backup-Print-Export.apk Finance-App-V27-A4-RTL-Screen-Export.apk Finance-App-V28-Afghanistan-Bank-Contacts.apk Finance-App-V29-Bank-Security-Help-Profile.apk Finance-App-V30-Bank-Clean-Profile-Orbit.apk Finance-App-V31-Second-Profile-Photo-Download.apk
-          git add Finance-App-V32-Salary-Only-Export.apk
+          git rm -f --ignore-unmatch Finance-App-V25-Keyboard-Focus-Fix.apk Finance-App-V26-Backup-Print-Export.apk Finance-App-V27-A4-RTL-Screen-Export.apk Finance-App-V28-Afghanistan-Bank-Contacts.apk Finance-App-V29-Bank-Security-Help-Profile.apk Finance-App-V30-Bank-Clean-Profile-Orbit.apk Finance-App-V31-Second-Profile-Photo-Download.apk Finance-App-V32-Salary-Only-Export.apk
+          git add Finance-App-V33-Contact-Photo-and-Settings.apk
           if git diff --cached --quiet; then
-            echo "Finance V32 root APK is already up to date."
+            echo "Finance V33 root APK is already up to date."
           else
-            git commit -m "Publish Finance V32 salary-only A4 table export APK"
+            git commit -m "Publish Finance V33 salary-only A4 table export APK"
             git push origin HEAD:main
           fi
