@@ -8,19 +8,21 @@ const java=fs.readFileSync(path.join(root,'app/src/main/java/com/hafz/offlinefin
 const gradle=fs.readFileSync(path.join(root,'app/build.gradle'),'utf8');
 
 const contactStart=html.indexOf('<section id="contactSection"');
-const contactEnd=html.indexOf('</section>',contactStart);
-assert.ok(contactStart>=0&&contactEnd>contactStart,'Contact section missing');
-const contact=html.slice(contactStart,contactEnd+10);
+const settingsStart=html.indexOf('<section id="settingsSection"',contactStart);
+assert.ok(contactStart>=0&&settingsStart>contactStart,'Contact section missing');
+const contact=html.slice(contactStart,settingsStart);
 
-assert.ok(!contact.includes('href="hafz://share/contact"'),'Red-circled duplicate share actions must be removed.');
-assert.ok(!contact.includes('>شریکول</a>'),'Old duplicate Share text button remains.');
-assert.ok(!contact.includes('>نورو ته لېږل</a>'),'Old Send To Others text button remains.');
-assert.ok(contact.includes('href="hafz://copy/contact"'),'Copy action must remain.');
-assert.ok(contact.includes('href="hafz://share/app"'),'Main app share button missing.');
-assert.ok(contact.includes('اصلي اپ شریکول'),'Main app share label missing.');
-assert.ok(contact.includes('href="hafz://download/commission"'),'Commission APK download action missing.');
-assert.ok(contact.includes('د کره کمیسیون د فورمو اپ ډاونلوډ'),'Commission download label missing.');
-assert.ok(contact.includes('<svg')&&contact.includes('contact-app-actions'),'Modern app-action icons/styles missing.');
+for(const id of ['shareContact','sendContact','shareApp','downloadCommission']){
+  assert.equal((contact.match(new RegExp('id="'+id+'"','g'))||[]).length,1,'Expected one original contact action: '+id);
+}
+assert.ok(html.includes('#shareContact,#sendContact{display:none!important}'),'The two red-circled buttons are not hidden.');
+assert.ok(contact.includes('کاپي کول'),'The separate Copy action must remain visible.');
+assert.ok(contact.includes('اصلي اپ شریکول'),'The existing Main App Share action is missing.');
+assert.ok(contact.includes('د کره کمیسیون د فورمو اپ ډاونلوډ'),'The existing Commission APK action is missing.');
+assert.ok(html.includes('#shareApp{background:linear-gradient'),'Main App Share styling is missing.');
+assert.ok(html.includes('#downloadCommission{background:linear-gradient'),'Commission download styling is missing.');
+assert.ok(html.includes('installFinanceV32ContactActionIcons'),'The two green buttons are missing their SVG icon installer.');
+assert.ok(html.includes("addIcon(share,'<svg")&&html.includes("addIcon(download,'<svg"),'App action SVG icons were not attached.');
 
 const navStart=html.indexOf('<nav class="bottom">');
 const navEnd=html.indexOf('</nav>',navStart);
@@ -50,6 +52,7 @@ assert.ok(java.includes('.setNegativeButton("لغوه"'));
 assert.ok(java.includes('.setPositiveButton("هو، ډاونلوډ"'));
 assert.ok(java.includes('confirmCommissionApkDownload();'));
 assert.ok(java.includes('.setPositiveButton("هو، ډاونلوډ", (dialog, which) -> downloadCommissionApk())'));
+assert.ok(java.includes('MainActivity.this.confirmCommissionApkDownload()'),'The existing native bridge must ask for confirmation.');
 assert.ok(java.includes('private void downloadCommissionApk()'));
 assert.ok(java.includes('private void shareCurrentApk()'));
 assert.ok(java.includes('Intent.ACTION_SEND'));
@@ -64,9 +67,9 @@ assert.ok(gradle.includes("applicationId 'com.hafz.offlinefinance.v32'"));
 assert.ok(gradle.includes('versionCode 32'));
 assert.ok(gradle.includes("versionName '3.2'"));
 
-console.log('PASS: removed only the red-circled duplicate Share and Send buttons.');
-console.log('PASS: modern green Main App Share and Commission APK Download actions work through existing native routes.');
-console.log('PASS: APK download requires explicit confirmation before DownloadManager begins.');
-console.log('PASS: all five bottom tabs remain in their original order with SVG icons above labels.');
-console.log('PASS: salary, date, bank, Settings, backup, fingerprint, leave and profile features are preserved.');
+console.log('PASS: only the two red-circled contact buttons are hidden; Copy remains.');
+console.log('PASS: the two existing green APK actions are styled and have SVG icons.');
+console.log('PASS: Commission APK download requires confirmation before DownloadManager starts.');
+console.log('PASS: all five bottom tabs stay in order, with SVG icons visible above their labels.');
+console.log('PASS: all other finance modules and settings remain.');
 console.log('PASS: Finance V32 package/version metadata.');
