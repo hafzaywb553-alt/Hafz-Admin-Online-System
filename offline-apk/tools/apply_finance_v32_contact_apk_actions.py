@@ -234,7 +234,7 @@ if "applicationId 'com.hafz.offlinefinance.v32'" not in gradle or "versionCode 3
 html_path.write_text(html, encoding="utf-8")
 java_path.write_text(java, encoding="utf-8")
 gradle_path.write_text(gradle, encoding="utf-8")
-print("PASS: removed the two duplicate contact-sharing buttons; kept Copy.")
+print("PASS: hid only the two red-circled contact-sharing buttons; the two green APK actions remain visible.")
 print("PASS: modernized the two existing Main App Share and Commission APK Download green buttons.")
 print("PASS: commission APK download requires Android confirmation, then starts DownloadManager immediately.")
 print("PASS: all five existing bottom tabs and their labels remain in the same order.")
