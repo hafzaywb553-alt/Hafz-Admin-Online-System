@@ -1,4 +1,5 @@
 from pathlib import Path
+import re
 import shutil
 
 from PIL import Image, ImageOps
@@ -177,9 +178,10 @@ new_apply = """function applySettings(){
   document.querySelectorAll('#salarySection,#dateSection,#contactSection,#bankSection,#settingsSection').forEach(section=>section.dataset.settingsApplied='true');
   saveSet();
 }"""
-if html.count(old_apply) != 1:
-    raise SystemExit("The existing applySettings() function was not found exactly once.")
-html = html.replace(old_apply, new_apply, 1)
+apply_pattern = r"function applySettings\(\)\s*\{[\s\S]*?(?=\nfunction applyLang\(\)\s*\{)"
+html, apply_count = re.subn(apply_pattern, lambda _match: new_apply, html, count=1)
+if apply_count != 1:
+    raise SystemExit(f"Expected to replace one applySettings() function; found {apply_count}.")
 
 nav_script = r"""
 // Finance V33: show the supplied still profile photo in the center tab.
