@@ -144,7 +144,7 @@ body.light-ui{color-scheme:light}
 style_end = html.find("</style>")
 if style_end < 0:
     raise SystemExit("The original Finance stylesheet is missing.")
-html = html[:style_end] + "/* Finance V33: Full HD profile, central animated avatar and global Settings */\\n" + photo_css + "\\n" + nav_css + "\\n" + global_css + "\\n" + html[style_end:]
+html = html[:style_end] + "/* Finance V33: Full HD profile, central animated avatar and global Settings */\n" + photo_css + "\n" + nav_css + "\n" + global_css + "\n" + html[style_end:]
 
 # Existing light-mode CSS used fixed values on body, overriding user color settings.
 # Remove those fixed values and make the active Settings palette authoritative.
