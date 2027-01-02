@@ -37,8 +37,8 @@ for(const value of ['resetAll','resetAppearance','resetColors','clearData','fina
   assert.ok(html.includes(value),'Existing setting or photo feature removed: '+value);
 }
 
-assert.ok(java.includes('fitToHeight=\\\\\"1\\\\\"'));
-assert.ok(java.includes('orientation=\\\\\"landscape\\\\\"'));
+assert.ok(java.includes('fitToHeight=\\\"1\\\"'));
+assert.ok(java.includes('orientation=\\\"landscape\\\"'));
 assert.ok(gradle.includes("applicationId 'com.hafz.offlinefinance.v34'"));
 assert.ok(gradle.includes('versionCode 34'));
 assert.ok(gradle.includes("versionName '3.4'"));
