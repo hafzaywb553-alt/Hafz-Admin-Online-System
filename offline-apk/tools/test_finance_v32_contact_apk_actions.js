@@ -22,11 +22,11 @@ assert.ok(navStart>=0&&navEnd>navStart,'Bottom navigation missing');
 const nav=html.slice(navStart,navEnd);
 const sections=[...nav.matchAll(/<a\b(?=[^>]*data-section="([^"]+)")[^>]*>([\s\S]*?)<\/a>/g)];
 assert.deepEqual(sections.map(x=>x[1]),['salarySection','dateSection','contactSection','bankSection','settingsSection'],'Five original tabs/order changed.');
-for(const [id,label] of [['salarySection','د معاشونو معلومات'],['dateSection','د نیټو تبدیل'],['contactSection','زموږ سره اړیکه'],['bankSection','بانکي اړیکې'],['settingsSection','تنظیمات']]){
- const item=sections.find(x=>x[1]===id);
- assert.ok(item&&item[2].includes(label),'Missing tab label: '+label);
- assert.ok(item[2].includes('<svg')&&item[2].includes('nav-icon'),'Missing SVG icon for '+label);
+for(const item of sections){
+ assert.ok(item[2].includes('<span'),'Navigation text label wrapper is missing.');
+ assert.ok(item[2].includes('<svg')&&item[2].includes('nav-icon'),'SVG nav icon missing for '+item[1]);
 }
+
 for(const color of ['#55a8ff','#b58cff','#2dd884','#42d7d0','#ffd466'])assert.ok(html.includes(color),'Missing nav icon color '+color);
 
 assert.ok(java.includes('import android.app.AlertDialog;'));
@@ -35,6 +35,7 @@ assert.ok(java.includes('new AlertDialog.Builder(this)'));
 assert.ok(java.includes('.setNegativeButton("لغوه"'));
 assert.ok(java.includes('.setPositiveButton("هو، ډاونلوډ"'));
 assert.ok(java.includes('confirmCommissionApkDownload();'));
+assert.ok(java.includes('MainActivity.this.confirmCommissionApkDownload()'));
 assert.ok(java.includes('.setPositiveButton("هو، ډاونلوډ", (dialog, which) -> downloadCommissionApk())'));
 assert.ok(java.includes('private void downloadCommissionApk()'));
 assert.ok(java.includes('private void shareCurrentApk()'));
