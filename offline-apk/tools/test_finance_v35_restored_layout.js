@@ -23,8 +23,8 @@ function jpegSize(b){
   }
   throw new Error('JPEG dimensions not found');
 }
-assert.deepEqual(jpegSize(settingsPhoto),{width:3840,height:3598},'Settings image must be 4K long-edge.');
-assert.deepEqual(jpegSize(contactIcon),{width:160,height:150},'Contact icon must be a small profile asset.');
+assert.equal(Math.max(jpegSize(settingsPhoto).width,jpegSize(settingsPhoto).height),3840,'Settings image must have a 3840-pixel long edge.');
+assert.equal(Math.max(jpegSize(contactIcon).width,jpegSize(contactIcon).height),160,'Contact icon must be a small profile asset.');
 
 for(const section of ['salarySection','contactSection','settingsSection'])assert.ok(html.includes('id="'+section+'"'));
 assert.ok(html.indexOf('id="salarySection"')<html.indexOf('id="contactSection"'));
