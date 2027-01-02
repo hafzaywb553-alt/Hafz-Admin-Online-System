@@ -60,8 +60,8 @@ assert.ok(html.includes('original.click();'));
 
 for(const action of ['excel-download','excel-share','pdf-share','print'])assert.ok(html.includes('data-finance-action="'+action+'"'));
 for(const feature of ['resetAll','resetAppearance','resetColors','clearData','financeV30HaloRotate','financeV31SparkleOrbit'])assert.ok(html.includes(feature));
-assert.ok(java.includes('fitToHeight=\\\"1\\\"'));
-assert.ok(java.includes('orientation=\\\"landscape\\\"'));
+assert.ok(java.includes('fitToHeight=\\"1\\"'));
+assert.ok(java.includes('orientation=\\"landscape\\"'));
 for(const color of ['FF55A8FF','FF48CF91','FFB993FF','FFE5C35B','FFFF9D4D','FFFFD466','FFFF6878','FFC7D2DF','FF42D7D0'])assert.ok(java.includes(color));
 assert.ok(gradle.includes("applicationId 'com.hafz.offlinefinance.v35'"));
 assert.ok(gradle.includes('versionCode 35'));
