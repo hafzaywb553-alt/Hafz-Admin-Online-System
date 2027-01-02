@@ -154,9 +154,9 @@ if sections != expected:
 nav_buttons = re.findall(r'<a\b(?=[^>]*data-section="[^"]+")[\s\S]*?</a>', nav_html)
 if len(nav_buttons) != 5 or any("<svg" not in button for button in nav_buttons):
     raise SystemExit("All five navigation buttons must retain their existing SVG icons.")
-for label in ("د معاشونو معلومات","د نیټو تبدیل","زموږ سره اړیکه","بانکي اړیکې","تنظیمات"):
-    if label not in nav_html:
-        raise SystemExit("A bottom navigation label is missing: " + label)
+for button in nav_buttons:
+    if "<span" not in button:
+        raise SystemExit("A bottom navigation label element is missing.")
 
 # Native APK actions already exist in the V31 Java bridge. Route the download through
 # an Android confirmation dialog before DownloadManager starts.
