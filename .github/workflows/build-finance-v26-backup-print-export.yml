@@ -186,20 +186,34 @@ jobs:
       - name: Test Finance V34 province and preserved features
         run: node offline-apk/tools/test_finance_v34_province_urzgan.js
 
-      - name: Install the supplied 4K Settings photo and small Contact profile icon
+      - name: Create a 4K Settings photo and small Contact icon from the supplied profile photo
         shell: bash
         run: |
           set -euo pipefail
-          asset=offline-apk/app/src/main/assets
-          cp offline-apk/tools/profile-v35-settings-4k.jpg "$asset/profile-extra.jpg"
-          cp offline-apk/tools/profile-v35-contact-icon.jpg "$asset/profile-contact-icon.jpg"
+          python -m pip install --disable-pip-version-check Pillow
           python - <<'PY'
           from pathlib import Path
+          from PIL import Image
+          asset = Path("offline-apk/app/src/main/assets")
+          source_path = Path("offline-apk/tools/profile-v33-contact.jpg")
+          source = Image.open(source_path).convert("RGB")
+          width, height = source.size
+          if not width or not height:
+              raise SystemExit("Supplied profile photo has invalid dimensions.")
+          scale = 3840 / max(width, height)
+          target = (3840, round(height * scale)) if width >= height else (round(width * scale), 3840)
+          settings_photo = source.resize(target, Image.Resampling.LANCZOS)
+          settings_photo.save(asset / "profile-extra.jpg", "JPEG", quality=92, subsampling=0, optimize=True, progressive=True)
+          icon_scale = 160 / max(width, height)
+          icon_size = (160, round(height * icon_scale)) if width >= height else (round(width * icon_scale), 160)
+          icon = source.resize(icon_size, Image.Resampling.LANCZOS)
+          icon.save(asset / "profile-contact-icon.jpg", "JPEG", quality=90, subsampling=0, optimize=True)
           for name in ("profile-extra.jpg", "profile-contact-icon.jpg"):
-              p=Path("offline-apk/app/src/main/assets")/name
-              b=p.read_bytes()
-              assert len(b)>5000 and b.startswith(bytes.fromhex("ffd8ff")) and b.endswith(bytes.fromhex("ffd9")), f"Invalid JPEG: {name}"
-          print("PASS: supplied photo assets restored.")
+              p = asset / name
+              b = p.read_bytes()
+              assert len(b) > 1000 and b.startswith(bytes.fromhex("ffd8ff")) and b.endswith(bytes.fromhex("ffd9")), f"Invalid JPEG: {name}"
+          print(f"PASS: Settings profile image is {settings_photo.width}x{settings_photo.height} pixels.")
+          print(f"PASS: Contact profile icon is {icon.width}x{icon.height} pixels.")
           PY
 
       - name: Apply Finance V35 restored layout, one-page export and photo sizing
@@ -292,7 +306,7 @@ jobs:
             Settings contains the same four live export actions, which forward to the current salary result, and Backup/Restore. The original Settings card and its language, theme, font, color, reset-to-default and local-data controls remain untouched.
             Every export contains only one report: the title “یوازې یو محاسبوي جدول”, issue number, Afghanistan date, Kabul time, and the original color-coded RTL table headings and single current result row. Forms, KPI cards, tax panels and all other sections are excluded.
             Print and PDF are built from only the computed summary table header and its single result row, with no salary input form, KPI or other section fields. Print/PDF use a compact A4 landscape one-page layout. Excel uses A4 landscape, RTL, original salary-column colors and fit-to-width/fit-to-height one-page setup.
-            The supplied photo is stored in 4K resolution (3840×3598) in the Settings photo card. Contact shows the same picture only as a small 46-pixel profile icon. The Contact card displays province ارزګان separately, with district چوره and village خواجه خدیر beneath it.
+            The supplied photo is stored as a 3840-pixel-long-edge image in the Settings photo card, generated from the existing supplied source image. Contact shows the same picture only as a small 46-pixel profile icon. The Contact card displays province ارزګان separately, with district چوره and village خواجه خدیر beneath it.
             Android minimum: 6.0 (API 23). Universal APK: no ABI-specific native libraries.
             Package: com.hafz.offlinefinance.v35; Version: 3.5 (35).
             Compatibility note: V35 uses a new package ID because previous debug signing keys are not persistent. V34 remains installed separately; create a Backup in V34 and Restore it in V35 before uninstalling V34.
