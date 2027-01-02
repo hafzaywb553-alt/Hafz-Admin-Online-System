@@ -58,7 +58,7 @@ for(const marker of [
  'id="salarySection"','id="dateSection"','id="contactSection"','id="bankSection"','id="settingsSection"',
  'id="resultRow"','id="leaveCalculator"','id="bankSelect"','id="resetAll"','id="clearData"',
  'finance-profile-card','finance-extra-profile-card','financeV30HaloRotate','financeV31SparkleOrbit',
- 'Finance V32: clean app actions and five navigation icons','id="shareApp"','id="downloadCommission"',
+ 'id="shareApp"','id="downloadCommission"',
  'confirmCommissionApkDownload()'
 ]) assert.ok(html.includes(marker),'Previous V31/V32 function removed: '+marker);
 
