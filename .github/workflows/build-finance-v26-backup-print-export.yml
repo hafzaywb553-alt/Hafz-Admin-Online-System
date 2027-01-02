@@ -1,4 +1,4 @@
-name: Build Finance V34 - Urzugan Province Contact Card
+name: Build Finance V35 - Restored Layout, 4K Photo and One-Page Summary
 
 on:
   push:
@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   build:
-    name: Build, test and publish Finance V34 APK
+    name: Build, test and publish Finance V35 APK
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -186,6 +186,28 @@ jobs:
       - name: Test Finance V34 province and preserved features
         run: node offline-apk/tools/test_finance_v34_province_urzgan.js
 
+      - name: Install the supplied 4K Settings photo and small Contact profile icon
+        shell: bash
+        run: |
+          set -euo pipefail
+          asset=offline-apk/app/src/main/assets
+          cp offline-apk/tools/profile-v35-settings-4k.jpg "$asset/profile-extra.jpg"
+          cp offline-apk/tools/profile-v35-contact-icon.jpg "$asset/profile-contact-icon.jpg"
+          python - <<'PY'
+          from pathlib import Path
+          for name in ("profile-extra.jpg", "profile-contact-icon.jpg"):
+              p=Path("offline-apk/app/src/main/assets")/name
+              b=p.read_bytes()
+              assert len(b)>5000 and b.startswith(bytes.fromhex("ffd8ff")) and b.endswith(bytes.fromhex("ffd9")), f"Invalid JPEG: {name}"
+          print("PASS: supplied photo assets restored.")
+          PY
+
+      - name: Apply Finance V35 restored layout, one-page export and photo sizing
+        run: python offline-apk/tools/apply_finance_v35_restored_layout.py
+
+      - name: Test Finance V35 restored layout, 4K photo and one-page summary
+        run: node offline-apk/tools/test_finance_v35_restored_layout.js
+
 
 
       - name: Check application JavaScript syntax
@@ -197,9 +219,9 @@ jobs:
           if marker not in source or "</script>" not in source:
               raise SystemExit("Inline application JavaScript is missing.")
           script = source.split(marker, 1)[1].split("</script>", 1)[0]
-          Path("/tmp/finance-v34-inline.js").write_text(script, encoding="utf-8")
+          Path("/tmp/finance-v35-inline.js").write_text(script, encoding="utf-8")
           PY
-          node --check /tmp/finance-v34-inline.js
+          node --check /tmp/finance-v35-inline.js
 
       - name: Fetch the official app logo
         run: |
@@ -235,7 +257,7 @@ jobs:
           test -s "$apk"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$apk"
           badging="$("$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$apk")"
-          printf '%s\n' "$badging" | grep "package: name='com.hafz.offlinefinance.v34' versionCode='34' versionName='3.4'"
+          printf '%s\n' "$badging" | grep "package: name='com.hafz.offlinefinance.v35' versionCode='35' versionName='3.5'"
           printf '%s\n' "$badging" | grep "sdkVersion:'23'"
           printf '%s\n' "$badging" | grep "targetSdkVersion:'35'"
           if unzip -Z1 "$apk" | grep -q '^lib/'; then
@@ -243,18 +265,18 @@ jobs:
             exit 1
           fi
           mkdir -p dist-apk
-          cp "$apk" dist-apk/Finance-App-V34-Urzgan-Contact-Photo-and-Settings.apk
-          (cd dist-apk && sha256sum Finance-App-V34-Urzgan-Contact-Photo-and-Settings.apk > Finance-App-V34-Urzgan-Contact-Photo-and-Settings.apk.sha256)
-          unzip -tq dist-apk/Finance-App-V34-Urzgan-Contact-Photo-and-Settings.apk
-          ls -lh dist-apk/Finance-App-V34-Urzgan-Contact-Photo-and-Settings.apk dist-apk/Finance-App-V34-Urzgan-Contact-Photo-and-Settings.apk.sha256
+          cp "$apk" dist-apk/Finance-App-V35-Restored-Layout-4K-Photo.apk
+          (cd dist-apk && sha256sum Finance-App-V35-Restored-Layout-4K-Photo.apk > Finance-App-V35-Restored-Layout-4K-Photo.apk.sha256)
+          unzip -tq dist-apk/Finance-App-V35-Restored-Layout-4K-Photo.apk
+          ls -lh dist-apk/Finance-App-V35-Restored-Layout-4K-Photo.apk dist-apk/Finance-App-V35-Restored-Layout-4K-Photo.apk.sha256
 
       - name: Upload installable APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Finance-App-V34-Urzgan-Contact-Photo-and-Settings
+          name: Finance-App-V35-Restored-Layout-4K-Photo
           path: |
-            dist-apk/Finance-App-V34-Urzgan-Contact-Photo-and-Settings.apk
-            dist-apk/Finance-App-V34-Urzgan-Contact-Photo-and-Settings.apk.sha256
+            dist-apk/Finance-App-V35-Restored-Layout-4K-Photo.apk
+            dist-apk/Finance-App-V35-Restored-Layout-4K-Photo.apk.sha256
           if-no-files-found: error
           retention-days: 90
 
@@ -262,39 +284,39 @@ jobs:
         if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: finance-v34-urzgan-province-contact-20270102
-          name: Finance V34 - Urzugan Province Contact Card
+          tag_name: finance-v35-restored-layout-4k-20270102
+          name: Finance V35 - Restored Layout, 4K Photo and One-Page Summary
           body: |
             Finance V34 retains the existing offline finance application, salary calculations, date conversion, bank contacts, fingerprint protection, themes, languages and local data.
-            Salary Information ends with only four actions: Excel Download, Excel Share, PDF Share and Print. Backup and Restore have been moved out of Salary Information and into Settings.
-            Settings also contains the same four live export actions, which forward to the current salary result. Existing language, theme, font, color, reset-to-default and local-data settings remain available.
+            Original Salary, Contact and Settings section order is preserved. Salary Information ends with only four actions: Excel Download, Excel Share, PDF Share and Print. Backup and Restore are available in a separate compact Settings card.
+            Settings contains the same four live export actions, which forward to the current salary result, and Backup/Restore. The original Settings card and its language, theme, font, color, reset-to-default and local-data controls remain untouched.
             Every export contains only one report: the title “یوازې یو محاسبوي جدول”, issue number, Afghanistan date, Kabul time, and the original color-coded RTL table headings and single current result row. Forms, KPI cards, tax panels and all other sections are excluded.
-            PDF and Print use one A4 landscape page. Excel uses A4 landscape, RTL, original salary-column colors and fit-to-width/fit-to-height one-page setup.
-            The supplied photo is shown in full, without cropping, as the creator and province/location card icon in Contact and in the second-photo card in Settings. The Contact card displays province ارزګان separately, with district چوره and village خواجه خدیر beneath it.
+            Print and PDF are built from only the computed summary table header and its single result row, with no salary input form, KPI or other section fields. Print/PDF use a compact A4 landscape one-page layout. Excel uses A4 landscape, RTL, original salary-column colors and fit-to-width/fit-to-height one-page setup.
+            The supplied photo is stored in 4K resolution (3840×3598) in the Settings photo card. Contact shows the same picture only as a small 46-pixel profile icon. The Contact card displays province ارزګان separately, with district چوره and village خواجه خدیر beneath it.
             Android minimum: 6.0 (API 23). Universal APK: no ABI-specific native libraries.
-            Package: com.hafz.offlinefinance.v34; Version: 3.4 (34).
-            Compatibility note: V33 has a new package ID because previous debug signing keys are not persistent. V33 remains installed separately; create a Backup in V33 and Restore it in V34 before uninstalling V33.
+            Package: com.hafz.offlinefinance.v35; Version: 3.5 (35).
+            Compatibility note: V35 uses a new package ID because previous debug signing keys are not persistent. V34 remains installed separately; create a Backup in V34 and Restore it in V35 before uninstalling V34.
             Signing: debug-signed. A persistent private release signing key is needed for future in-place updates.
           files: |
-            dist-apk/Finance-App-V34-Urzgan-Contact-Photo-and-Settings.apk
-            dist-apk/Finance-App-V34-Urzgan-Contact-Photo-and-Settings.apk.sha256
+            dist-apk/Finance-App-V35-Restored-Layout-4K-Photo.apk
+            dist-apk/Finance-App-V35-Restored-Layout-4K-Photo.apk.sha256
           make_latest: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Publish V34 as the current root APK and retire older root copies
+      - name: Publish V35 as the current root APK and retire older root copies
         if: github.ref == 'refs/heads/main'
         shell: bash
         run: |
           set -euo pipefail
-          install -m 644 dist-apk/Finance-App-V34-Urzgan-Contact-Photo-and-Settings.apk Finance-App-V34-Urzgan-Contact-Photo-and-Settings.apk
+          install -m 644 dist-apk/Finance-App-V35-Restored-Layout-4K-Photo.apk Finance-App-V35-Restored-Layout-4K-Photo.apk
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git rm -f --ignore-unmatch Finance-App-V25-Keyboard-Focus-Fix.apk Finance-App-V26-Backup-Print-Export.apk Finance-App-V27-A4-RTL-Screen-Export.apk Finance-App-V28-Afghanistan-Bank-Contacts.apk Finance-App-V29-Bank-Security-Help-Profile.apk Finance-App-V30-Bank-Clean-Profile-Orbit.apk Finance-App-V31-Second-Profile-Photo-Download.apk Finance-App-V32-Salary-Only-Export.apk Finance-App-V33-Contact-Photo-and-Settings.apk
-          git add Finance-App-V34-Urzgan-Contact-Photo-and-Settings.apk
+          git rm -f --ignore-unmatch Finance-App-V25-Keyboard-Focus-Fix.apk Finance-App-V26-Backup-Print-Export.apk Finance-App-V27-A4-RTL-Screen-Export.apk Finance-App-V28-Afghanistan-Bank-Contacts.apk Finance-App-V29-Bank-Security-Help-Profile.apk Finance-App-V30-Bank-Clean-Profile-Orbit.apk Finance-App-V31-Second-Profile-Photo-Download.apk Finance-App-V32-Salary-Only-Export.apk Finance-App-V33-Contact-Photo-and-Settings.apk Finance-App-V34-Urzgan-Contact-Photo-and-Settings.apk
+          git add Finance-App-V35-Restored-Layout-4K-Photo.apk
           if git diff --cached --quiet; then
             echo "Finance V33 root APK is already up to date."
           else
-            git commit -m "Publish Finance V34 explicit Urzugan province Contact card APK"
+            git commit -m "Publish Finance V35 restored layout, 4K Settings photo and one-page summary APK"
             git push origin HEAD:main
           fi
