@@ -1,4 +1,4 @@
-name: Build Finance V32 - Contact APK Actions and Five Navigation Icons
+name: Build Finance V33 - Full HD Profile, Animated Center Icon and Global Settings
 
 on:
   push:
@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   build:
-    name: Build, test and publish Finance V32 APK
+    name: Build, test and publish Finance V33 APK
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -159,6 +159,15 @@ jobs:
       - name: Test Finance V32 contact actions and navigation icons
         run: node offline-apk/tools/test_finance_v32_contact_apk_actions.js
 
+      - name: Install Pillow for high-resolution profile photo
+        run: python -m pip install --quiet Pillow
+
+      - name: Apply Finance V33 Full HD photo, center avatar and global Settings
+        run: python offline-apk/tools/apply_finance_v33_full_hd_nav_avatar_settings.py
+
+      - name: Test Finance V33 Full HD photo, center rays and Settings propagation
+        run: node offline-apk/tools/test_finance_v33_full_hd_nav_avatar_settings.js
+
 
       - name: Check application JavaScript syntax
         run: |
@@ -169,9 +178,9 @@ jobs:
           if marker not in source or "</script>" not in source:
               raise SystemExit("Inline application JavaScript is missing.")
           script = source.split(marker, 1)[1].split("</script>", 1)[0]
-          Path("/tmp/finance-v32-inline.js").write_text(script, encoding="utf-8")
+          Path("/tmp/finance-v33-inline.js").write_text(script, encoding="utf-8")
           PY
-          node --check /tmp/finance-v32-inline.js
+          node --check /tmp/finance-v33-inline.js
 
       - name: Fetch the official app logo
         run: |
@@ -207,7 +216,7 @@ jobs:
           test -s "$apk"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$apk"
           badging="$("$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$apk")"
-          printf '%s\n' "$badging" | grep "package: name='com.hafz.offlinefinance.v32' versionCode='32' versionName='3.2'"
+          printf '%s\n' "$badging" | grep "package: name='com.hafz.offlinefinance.v33' versionCode='33' versionName='3.3'"
           printf '%s\n' "$badging" | grep "sdkVersion:'23'"
           printf '%s\n' "$badging" | grep "targetSdkVersion:'35'"
           if unzip -Z1 "$apk" | grep -q '^lib/'; then
@@ -215,18 +224,18 @@ jobs:
             exit 1
           fi
           mkdir -p dist-apk
-          cp "$apk" dist-apk/Finance-App-V32-Contact-App-Actions-Nav-Icons.apk
-          (cd dist-apk && sha256sum Finance-App-V32-Contact-App-Actions-Nav-Icons.apk > Finance-App-V32-Contact-App-Actions-Nav-Icons.apk.sha256)
-          unzip -tq dist-apk/Finance-App-V32-Contact-App-Actions-Nav-Icons.apk
-          ls -lh dist-apk/Finance-App-V32-Contact-App-Actions-Nav-Icons.apk dist-apk/Finance-App-V32-Contact-App-Actions-Nav-Icons.apk.sha256
+          cp "$apk" dist-apk/Finance-App-V33-FullHD-Profile-Nav-Settings.apk
+          (cd dist-apk && sha256sum Finance-App-V33-FullHD-Profile-Nav-Settings.apk > Finance-App-V33-FullHD-Profile-Nav-Settings.apk.sha256)
+          unzip -tq dist-apk/Finance-App-V33-FullHD-Profile-Nav-Settings.apk
+          ls -lh dist-apk/Finance-App-V33-FullHD-Profile-Nav-Settings.apk dist-apk/Finance-App-V33-FullHD-Profile-Nav-Settings.apk.sha256
 
       - name: Upload installable APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Finance-App-V32-Contact-App-Actions-Nav-Icons
+          name: Finance-App-V33-FullHD-Profile-Nav-Settings
           path: |
-            dist-apk/Finance-App-V32-Contact-App-Actions-Nav-Icons.apk
-            dist-apk/Finance-App-V32-Contact-App-Actions-Nav-Icons.apk.sha256
+            dist-apk/Finance-App-V33-FullHD-Profile-Nav-Settings.apk
+            dist-apk/Finance-App-V33-FullHD-Profile-Nav-Settings.apk.sha256
           if-no-files-found: error
           retention-days: 90
 
@@ -234,38 +243,38 @@ jobs:
         if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: finance-v32-contact-app-actions-20270102
-          name: Finance V32 - Contact APK Actions and Five Navigation Icons
+          tag_name: finance-v33-fullhd-profile-nav-settings-20270102
+          name: Finance V33 - Full HD Profile, Center Avatar and Global Settings
           body: |
-            Finance V32 is based on the previous V31 finance app. Only the Contact app-action buttons and the existing five bottom-navigation icons are changed; salary calculations, date conversion, bank contacts, Settings, backup/restore, fingerprint, themes, languages, local data and both profile cards remain.
+            Finance V33 is based on the verified V32 finance app. The supplied second profile photo is retained as a high-resolution 1920-pixel-long-edge image; the original image is kept as a separate asset and the Settings photo is displayed without cropping. The center (third) tab shows this still photo inside a small circular avatar with rotating/pulsing light rays around it. The photo itself does not rotate. Settings colors, theme, typography, field sizing and radius are applied to the shared app shell and all five sections, including header, navigation, cards, fields and tables; custom colors remain effective in light mode.
             In Contact, the duplicate “Share” and “Send to others” contact-sharing buttons are removed. The separate “Copy” contact action remains.
             Two clear green actions are provided: “اصلي اپ شریکول” opens Android's native APK sharing chooser for the installed Finance app; “د کره کمیسیون د فورمو اپ ډاونلوډ” first asks for confirmation, then immediately starts Android DownloadManager for the official Commission APK.
-            The five existing navigation tabs remain in their previous order: Salary, Date Conversion, Contact, Bank Contacts and Settings. Their existing SVG icons are displayed clearly in colored rounded icon badges above the labels.
+            The five existing navigation tabs remain in their previous order: Salary, Date Conversion, Contact, Bank Contacts and Settings. Their existing four SVG icons remain color-coded; only the center Contact icon is replaced with the fixed profile-photo avatar and animated light rays.
             No other finance app modules, screens or data calculations are changed.
             Android minimum: 6.0 (API 23). Universal APK: no ABI-specific native libraries.
-            Package: com.hafz.offlinefinance.v32; Version: 3.2 (32).
-            Compatibility note: V32 uses a new package ID because previous debug signing keys are not persistent. V31 remains installed separately. Back up local data in V31 and restore it in V32 before uninstalling V31.
+            Package: com.hafz.offlinefinance.v33; Version: 3.2 (32).
+            Compatibility note: V33 uses a new package ID because previous debug signing keys are not persistent. V32 remains installed separately. Back up local data in V32 and restore it in V33 before uninstalling V32.
             Signing: debug-signed. A persistent private release signing key is needed for future in-place updates.
           files: |
-            dist-apk/Finance-App-V32-Contact-App-Actions-Nav-Icons.apk
-            dist-apk/Finance-App-V32-Contact-App-Actions-Nav-Icons.apk.sha256
+            dist-apk/Finance-App-V33-FullHD-Profile-Nav-Settings.apk
+            dist-apk/Finance-App-V33-FullHD-Profile-Nav-Settings.apk.sha256
           make_latest: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Publish V32 as the current root APK and retire older root copies
+      - name: Publish V33 as the current root APK and retire older root copies
         if: github.ref == 'refs/heads/main'
         shell: bash
         run: |
           set -euo pipefail
-          install -m 644 dist-apk/Finance-App-V32-Contact-App-Actions-Nav-Icons.apk Finance-App-V32-Contact-App-Actions-Nav-Icons.apk
+          install -m 644 dist-apk/Finance-App-V33-FullHD-Profile-Nav-Settings.apk Finance-App-V33-FullHD-Profile-Nav-Settings.apk
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git rm -f --ignore-unmatch Finance-App-V25-Keyboard-Focus-Fix.apk Finance-App-V26-Backup-Print-Export.apk Finance-App-V27-A4-RTL-Screen-Export.apk Finance-App-V28-Afghanistan-Bank-Contacts.apk Finance-App-V29-Bank-Security-Help-Profile.apk Finance-App-V30-Bank-Clean-Profile-Orbit.apk Finance-App-V31-Second-Profile-Photo-Download.apk
-          git add Finance-App-V32-Contact-App-Actions-Nav-Icons.apk
+          git rm -f --ignore-unmatch Finance-App-V25-Keyboard-Focus-Fix.apk Finance-App-V26-Backup-Print-Export.apk Finance-App-V27-A4-RTL-Screen-Export.apk Finance-App-V28-Afghanistan-Bank-Contacts.apk Finance-App-V29-Bank-Security-Help-Profile.apk Finance-App-V30-Bank-Clean-Profile-Orbit.apk Finance-App-V31-Second-Profile-Photo-Download.apk Finance-App-V32-Contact-App-Actions-Nav-Icons.apk
+          git add Finance-App-V33-FullHD-Profile-Nav-Settings.apk
           if git diff --cached --quiet; then
             echo "Finance V32 root APK is already up to date."
           else
-            git commit -m "Publish Finance V32 contact APK actions and navigation icons"
+            git commit -m "Publish Finance V33 Full HD profile and global Settings"
             git push origin HEAD:main
           fi
