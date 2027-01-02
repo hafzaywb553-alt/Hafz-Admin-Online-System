@@ -96,7 +96,7 @@ if style_end < 0:
 html = html[:style_end] + css + "\n" + html[style_end:]
 
 js = r"""
-// Finance V35: restore original section layout and strictly export the computed summary table only.
+// Finance V35: restored layout, 4K settings photo and strict one-page summary export.
 (function installFinanceV35RestoredLayoutAndExport(){
   'use strict';
   const salaryId='salarySection';
